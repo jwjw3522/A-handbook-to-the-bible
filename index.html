@@ -34,9 +34,9 @@ textarea{min-height:70px}
 <div class="card" id="fb" hidden><div class="t">문의사항</div><div class="d" style="margin-top:4px">아쉬운 점이나 개선할 점을 자유롭게 적어 주세요. 관리자만 볼 수 있고, 이름과 함께 전달돼요.</div><textarea id="fbt" maxlength="1000" placeholder="내용을 적어 주세요"></textarea><button class="go" id="fbs">보내기</button> <span class="d" id="fbm"></span></div>
 <div id="gate"><div class="card"><div class="t">이름과 입장 코드를 적어 주세요</div>
 <input id="in" placeholder="이름" maxlength="20" autocomplete="off"><input id="ic" placeholder="입장 코드" autocomplete="off">
-<button class="go" id="go">입장</button><div id="gmsg"></div></div><button class="lnk" id="adm" style="margin-top:12px">관리자</button></div>
+<button class="go" id="go">입장</button><div id="gmsg"></div></div></div>
 <div id="adminv" hidden></div>
-<div id="app" hidden><div class="bar"><i id="fill"></i></div><div id="prog"></div><div id="st"></div><div id="list"></div><div style="margin-top:24px;text-align:center"><button class="lnk" id="out">이름 바꾸기</button></div></div>
+<div id="app" hidden><div class="bar"><i id="fill"></i></div><div id="prog"></div><div id="st"></div><div id="list"></div><div style="margin-top:24px;text-align:center"><button class="lnk" id="out">이름 바꾸기</button><span class="d"> · </span><button class="lnk" id="adm">관리자 전환</button></div></div>
 </main>
 <script>
 const URL_="https://script.google.com/macros/s/AKfycbzfWIYgenJI8_PQeVUUQPtTFVoRGETpzivAZe1afGCnbiCa9_o7-MENMHvNYA16UjOO/exec";
@@ -111,7 +111,7 @@ function showAdmin(r){
   $("#gate").hidden=true;$("#app").hidden=true;$("#fbtn").hidden=true;$("#fb").hidden=true;const v=$("#adminv");v.hidden=false;v.replaceChildren();
   const vis={};r.visits.forEach(x=>{vis[x.name]=x});
   const names=[...new Set([...r.visits.map(x=>x.name),...r.members.map(m=>m.name)])];
-  v.append(h("h2",{},"관리자 공간"),h("button",{class:"lnk",onclick:()=>admin()},"새로고침")," ",h("button",{class:"lnk",onclick:()=>{ADM="";v.hidden=true;gate("")}},"닫기"),h("h2",{},"들어온 사람 "+names.length+"명"));
+  v.append(h("h2",{},"관리자 공간"),h("button",{class:"lnk",onclick:()=>admin()},"새로고침")," ",h("button",{class:"lnk",onclick:()=>{ADM="";v.hidden=true;$("#app").hidden=false;$("#fbtn").hidden=false;render()}},"닫기"),h("h2",{},"들어온 사람 "+names.length+"명"));
   names.forEach(n=>{const m=r.members.find(x=>x.name===n)||{checks:{},notes:{}},x=vis[n];
     v.append(h("div",{class:"card"},h("div",{class:"t"},n),h("div",{class:"d"},"체크 "+Object.keys(m.checks).length+"/"+G.length+" · 글 "+Object.keys(m.notes).length+"개"+(x?" · 입장 "+x.count+"회 · 최근 "+fmt(x.last):""))))});
   v.append(h("h2",{},"보물상자 글"));
