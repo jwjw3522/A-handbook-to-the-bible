@@ -22,13 +22,15 @@ h2{font-size:15px;color:var(--ac);margin:22px 0 8px;border-bottom:1px solid var(
 details{margin-top:8px}summary{font-size:14px;color:var(--ac);cursor:pointer}
 textarea,input{width:100%;box-sizing:border-box;margin-top:8px;padding:8px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
 textarea{min-height:70px}
+.lnk{background:none;border:0;padding:0;color:var(--ac);font:inherit;font-size:14px;text-decoration:underline}
 .go{margin-top:10px;padding:8px 18px;border:0;border-radius:8px;background:var(--ac);color:var(--bg);font:inherit}
 </style></head><body><main>
 <h1>하느님의 말씀은 진리입니다</h1><div class="sub">에스겔-요엘 · 12월 1일 시작</div>
 <div id="gate"><div class="card"><div class="t">이름과 입장 코드를 적어 주세요</div>
 <input id="in" placeholder="이름" maxlength="20" autocomplete="off"><input id="ic" placeholder="입장 코드" autocomplete="off">
-<button class="go" id="go">입장</button><div id="gmsg"></div></div></div>
-<div id="app" hidden><div class="bar"><i id="fill"></i></div><div id="prog"></div><div id="st"></div><div id="list"></div></div>
+<button class="go" id="go">입장</button><div id="gmsg"></div></div><button class="lnk" id="adm" style="margin-top:12px">관리자</button></div>
+<div id="adminv" hidden></div>
+<div id="app" hidden><div class="bar"><i id="fill"></i></div><div id="prog"></div><button class="lnk" id="out">이름 바꾸기</button><div id="st"></div><div id="list"></div></div>
 </main>
 <script>
 const URL_="https://script.google.com/macros/s/AKfycbzfWIYgenJI8_PQeVUUQPtTFVoRGETpzivAZe1afGCnbiCa9_o7-MENMHvNYA16UjOO/exec";
@@ -48,7 +50,7 @@ async function enter(n,c){
   if(!n||!c){gate("이름과 입장 코드를 모두 적어 주세요.");return}
   name=n;code=c;$("#gmsg").textContent="확인 중…";
   try{
-    const r=await api({action:"load"});
+    const r=await api({action:"enter",name});
     if(!r.ok){gate(r.error==="code"?"입장 코드가 맞지 않아요.":"잠시 후 다시 시도해 주세요.");return}
     M=r.members;const me=M.find(m=>m.name===name);S={c:me?me.checks:{},n:me?me.notes:{}};
     try{localStorage.setItem(ID,JSON.stringify({n:name,c:code}))}catch(e){}
@@ -57,12 +59,14 @@ async function enter(n,c){
   }catch(e){gate("연결하지 못했어요. 인터넷을 확인해 주세요.")}
 }
 async function poll(){
+  if(!name)return;
   if(document.activeElement&&document.activeElement.tagName==="TEXTAREA")return;
-  try{const r=await api({action:"load"});if(r.ok){M=r.members;render()}}catch(e){}
+  try{const r=await api({action:"load"});if(r.ok){M=r.members;if(!dirty){const me=M.find(m=>m.name===name);if(me){S.c=me.checks;S.n=me.notes;drafts={}}}render()}}catch(e){}
 }
-function queue(){clearTimeout(timer);st("저장 중…");timer=setTimeout(push,800)}
+let dirty=false;
+function queue(){dirty=true;clearTimeout(timer);st("저장 중…");timer=setTimeout(push,800)}
 async function push(){
-  try{const r=await api({action:"save",name,checks:S.c,notes:S.n});if(!r.ok)throw 0;M=r.members;st("저장됨");render()}
+  try{const r=await api({action:"save",name,checks:S.c,notes:S.n});if(!r.ok)throw 0;M=r.members;dirty=false;st("저장됨");render()}
   catch(e){st("저장하지 못했어요. 인터넷을 확인해 주세요.")}
 }
 function render(){
@@ -90,6 +94,28 @@ function render(){
     list.append(card);
   });
 }
+let ADM="";
+const fmt=x=>{try{return new Date(x).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return ""}};
+async function admin(extra){
+  try{const r=await api(Object.assign({action:"admin",admin:ADM},extra||{}));
+    if(!r.ok){alert(r.error==="admin"?"관리자 코드가 맞지 않아요.":"잠시 후 다시 시도해 주세요.");return}
+    showAdmin(r)}catch(e){alert("연결하지 못했어요. 인터넷을 확인해 주세요.")}
+}
+function showAdmin(r){
+  $("#gate").hidden=true;$("#app").hidden=true;const v=$("#adminv");v.hidden=false;v.replaceChildren();
+  const vis={};r.visits.forEach(x=>{vis[x.name]=x});
+  const names=[...new Set([...r.visits.map(x=>x.name),...r.members.map(m=>m.name)])];
+  v.append(h("h2",{},"관리자 공간"),h("button",{class:"lnk",onclick:()=>admin()},"새로고침")," ",h("button",{class:"lnk",onclick:()=>{ADM="";v.hidden=true;gate("")}},"닫기"),h("h2",{},"들어온 사람 "+names.length+"명"));
+  names.forEach(n=>{const m=r.members.find(x=>x.name===n)||{checks:{},notes:{}},x=vis[n];
+    v.append(h("div",{class:"card"},h("div",{class:"t"},n),h("div",{class:"d"},"체크 "+Object.keys(m.checks).length+"/"+G.length+" · 글 "+Object.keys(m.notes).length+"개"+(x?" · 입장 "+x.count+"회 · 최근 "+fmt(x.last):""))))});
+  v.append(h("h2",{},"보물상자 글"));
+  let any=false;
+  G.forEach(([g,t],i)=>{const k=String(i+1);r.members.forEach(m=>{if(m.notes[k]){any=true;
+    v.append(h("div",{class:"card"},h("div",{class:"d"},k+"일차 · "+t),h("p",{class:"note"},h("b",{},m.name+": "),m.notes[k]),h("button",{class:"lnk",onclick:()=>{if(confirm(m.name+" 님의 "+k+"일차 글을 삭제할까요?"))admin({action:"delnote",name:m.name,day:k})}},"삭제")))}})});
+  if(!any)v.append(h("p",{class:"d"},"아직 글이 없어요."));
+}
+$("#adm").onclick=()=>{const c=prompt("관리자 코드를 입력하세요");if(!c)return;ADM=c.trim();admin()};
+$("#out").onclick=async()=>{if(name){clearTimeout(timer);await push()}try{localStorage.removeItem(ID)}catch(e){}name="";code="";M=[];S={c:{},n:{}};drafts={};$("#in").value="";$("#ic").value="";gate("")};
 $("#go").onclick=()=>enter($("#in").value,$("#ic").value);
 try{const s=JSON.parse(localStorage.getItem(ID));if(s&&s.n&&s.c){$("#in").value=s.n;$("#ic").value=s.c;enter(s.n,s.c)}}catch(e){}
 </script></body></html>
