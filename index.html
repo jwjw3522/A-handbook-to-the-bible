@@ -85,8 +85,8 @@ function render(){
     const card=h("div",{class:"card"+(S.c[k]?" done":"")+(today===n?" today":"")});
     const btn=h("button",{class:"chk","aria-label":"읽음 표시",onclick:()=>{if(S.c[k])delete S.c[k];else S.c[k]=1;queue();render()}},S.c[k]?"✓":"");
     card.append(h("div",{class:"row"},h("div",{},h("div",{class:"d"},"12/"+n+" · "+n+"일차"+(today===n?" · 오늘":"")),h("div",{class:"t"},t)),btn),
-      who.length?h("div",{class:"who"},"✓ "+who.join(", ")):null,
-      notes.map(([a,b])=>h("p",{class:"note"},h("b",{},a+": "),b)),det);
+      ...(who.length?[h("div",{class:"who"},"✓ "+who.join(", "))]:[]),
+      ...notes.map(([a,b])=>h("p",{class:"note"},h("b",{},a+": "),b)),det);
     list.append(card);
   });
 }
