@@ -51,30 +51,34 @@ const now=new Date(),today=now.getFullYear()===2026&&now.getMonth()===11?now.get
 const st=t=>{$("#st").textContent=t};
 const api=d=>fetch(URL_,{method:"POST",body:JSON.stringify(Object.assign({code},d))}).then(r=>r.json());
 function gate(m){$("#fbtn").hidden=true;$("#fb").hidden=true;$("#app").hidden=true;$("#gate").hidden=false;$("#gmsg").textContent=m||""}
-async function enter(n,c){
+async function enter(n,c,quiet){
   n=n.trim();c=c.trim();
   if(!n||!c){gate("이름과 입장 코드를 모두 적어 주세요.");return}
   name=n;code=c;$("#gmsg").textContent="확인 중…";
   try{
     const r=await api({action:"enter",name});
-    if(!r.ok){gate(r.error==="code"?"입장 코드가 맞지 않아요.":"잠시 후 다시 시도해 주세요.");return}
-    M=r.members;const me=M.find(m=>m.name===name);S={c:me?me.checks:{},n:me?me.notes:{}};
+    if(!r.ok){if(quiet&&r.error!=="code"){st("연결 상태를 확인해 주세요.");if(!started){started=true;setInterval(poll,20000)}return}gate(r.error==="code"?"입장 코드가 맞지 않아요.":"잠시 후 다시 시도해 주세요.");return}
+    M=r.members;const me=M.find(m=>m.name===name);if(!dirty)S={c:me?me.checks:{},n:me?me.notes:{}};cacheSave();
     try{localStorage.setItem(ID,JSON.stringify({n:name,c:code}))}catch(e){}
-    $("#gate").hidden=true;$("#app").hidden=false;$("#fbtn").hidden=false;render();
+    $("#gate").hidden=true;$("#app").hidden=false;$("#fbtn").hidden=false;render();if(quiet)st("");
     if(!started){started=true;setInterval(poll,20000)}
-  }catch(e){gate("연결하지 못했어요. 인터넷을 확인해 주세요.")}
+  }catch(e){if(quiet){st("연결하지 못했어요. 저장된 내용을 보여 드려요.");if(!started){started=true;setInterval(poll,20000)}}else gate("연결하지 못했어요. 인터넷을 확인해 주세요.")}
 }
 async function poll(){
   if(!name)return;
   if(document.activeElement&&document.activeElement.tagName==="TEXTAREA")return;
-  try{const r=await api({action:"load"});if(r.ok){M=r.members;if(!dirty){const me=M.find(m=>m.name===name);if(me){S.c=me.checks;S.n=me.notes;drafts={}}}render()}}catch(e){}
+  try{const r=await api({action:"load"});if(r.ok){M=r.members;if(!dirty){const me=M.find(m=>m.name===name);if(me){S.c=me.checks;S.n=me.notes;drafts={}}}cacheSave();render()}}catch(e){}
 }
 let dirty=false;
-function queue(){dirty=true;clearTimeout(timer);st("저장 중…");timer=setTimeout(push,800)}
+const CK="tonggok-cache";
+const cacheSave=()=>{try{localStorage.setItem(CK,JSON.stringify({n:name,M,S}))}catch(e){}};
+function queue(){dirty=true;cacheSave();clearTimeout(timer);st("저장 중…");timer=setTimeout(push,800)}
 async function push(){
-  try{const r=await api({action:"save",name,checks:S.c,notes:S.n});if(!r.ok)throw 0;M=r.members;dirty=false;st("저장됨");render()}
+  try{const r=await api({action:"save",name,checks:S.c,notes:S.n});if(!r.ok)throw 0;M=r.members;dirty=false;cacheSave();st("저장됨");render()}
   catch(e){st("저장하지 못했어요. 인터넷을 확인해 주세요.")}
 }
+let scrolled=false;const popen=new Set();
+function pastBox(k,notes){const d=h("details",{ontoggle:()=>{d.open?popen.add(k):popen.delete(k)}},h("summary",{},"보물상자 글 보기 ("+notes.length+")"),...notes.map(([a,b])=>h("p",{class:"note"},h("b",{},a+": "),b)));if(popen.has(k))d.open=true;return d}
 function render(){
   if(document.activeElement&&document.activeElement.tagName==="TEXTAREA"){pending=true;return}
   pending=false;
@@ -96,9 +100,10 @@ function render(){
     const btn=h("button",{class:"chk","aria-label":"읽음 표시",onclick:()=>{if(S.c[k])delete S.c[k];else S.c[k]=1;queue();render()}},S.c[k]?"✓":"");
     card.append(h("div",{class:"row"},h("div",{},h("div",{class:"d"},"12/"+n+" · "+n+"일차"+(today===n?" · 오늘":"")),h("div",{class:"t"},t)),btn),
       ...(who.length?[h("div",{class:"who"},"✓ "+who.join(", "))]:[]),
-      ...notes.map(([a,b])=>h("p",{class:"note"},h("b",{},a+": "),b)),det);
+      ...(today>0&&n<today&&notes.length?[pastBox(k,notes)]:notes.map(([a,b])=>h("p",{class:"note"},h("b",{},a+": "),b))),det);
     list.append(card);
   });
+  if(!scrolled){const el=list.querySelector(".today");if(el){scrolled=true;setTimeout(()=>el.scrollIntoView({block:"center"}),50)}}
 }
 let ADM="";
 const fmt=x=>{try{return new Date(x).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return ""}};
@@ -125,7 +130,7 @@ function showAdmin(r){
   fb.slice().reverse().forEach(x=>v.append(h("div",{class:"card"},h("div",{class:"d"},x.name+" · "+fmt(x.time)),h("p",{class:"note"},x.text))));
 }
 $("#adm").onclick=()=>{const c=prompt("관리자 코드를 입력하세요");if(!c)return;ADM=c.trim();admin()};
-$("#out").onclick=async()=>{if(name){clearTimeout(timer);await push()}try{localStorage.removeItem(ID)}catch(e){}name="";code="";M=[];S={c:{},n:{}};drafts={};$("#in").value="";$("#ic").value="";gate("")};
+$("#out").onclick=async()=>{if(name){clearTimeout(timer);await push()}try{localStorage.removeItem(ID);localStorage.removeItem(CK)}catch(e){}name="";code="";M=[];S={c:{},n:{}};drafts={};$("#in").value="";$("#ic").value="";gate("")};
 $("#man").onclick=()=>{$("#manual").hidden=!$("#manual").hidden};
 $("#fbtn").onclick=()=>{$("#fb").hidden=!$("#fb").hidden;$("#fbm").textContent=""};
 $("#fbs").onclick=async()=>{
@@ -136,5 +141,9 @@ $("#fbs").onclick=async()=>{
   catch(e){$("#fbm").textContent="보내지 못했어요. 인터넷을 확인하고 다시 시도해 주세요."}
 };
 $("#go").onclick=()=>enter($("#in").value,$("#ic").value);
-try{const s=JSON.parse(localStorage.getItem(ID));if(s&&s.n&&s.c){$("#in").value=s.n;$("#ic").value=s.c;enter(s.n,s.c)}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(ID));if(s&&s.n&&s.c){
+  $("#in").value=s.n;$("#ic").value=s.c;
+  let c=null;try{c=JSON.parse(localStorage.getItem(CK))}catch(e){}
+  if(c&&c.n===s.n&&c.S){name=s.n;code=s.c;M=c.M||[];S=c.S;$("#gate").hidden=true;$("#app").hidden=false;$("#fbtn").hidden=false;render();st("최신 내용 확인 중…");enter(s.n,s.c,true)}
+  else enter(s.n,s.c)}}catch(e){}
 </script></body></html>
