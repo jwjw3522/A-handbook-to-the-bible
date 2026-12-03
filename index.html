@@ -12,14 +12,14 @@ h1{font-size:22px;margin:0}.sub{color:var(--mu);margin:2px 0 14px}
 .bar{height:8px;background:var(--ln);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac);width:0;transition:width .3s}
 #prog,#st{font-size:14px;color:var(--mu);margin:6px 0 4px}#gmsg{color:#b3541e;font-size:14px;min-height:20px}
 h2{font-size:15px;color:var(--ac);margin:22px 0 8px;border-bottom:1px solid var(--ln);padding-bottom:4px}
-.card{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:12px;margin-bottom:8px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:16px;margin-bottom:10px}
 .card.done{background:var(--ok)}.card.today{border:2px solid #e0a82e}
 .row{display:flex;align-items:center;gap:10px}.row>div{flex:1;min-width:0}
-.d{font-size:13px;color:var(--mu)}.t{font-weight:600}.who{font-size:13px;color:var(--mu);margin-top:6px}
-.note{margin:6px 0;font-size:14px;white-space:pre-wrap}
-.chk{width:40px;height:40px;border-radius:10px;border:2px solid var(--ac);background:transparent;color:var(--ac);font-size:22px;flex:none}
+.d{font-size:14px;color:var(--mu)}.t{font-weight:600;font-size:17px}.who{font-size:14px;color:var(--mu);margin-top:6px}
+.note{margin:6px 0;font-size:15px;white-space:pre-wrap}
+.chk{width:44px;height:44px;border-radius:10px;border:2px solid var(--ac);background:transparent;color:var(--ac);font-size:22px;flex:none}
 .done .chk{background:var(--ac);color:var(--bg)}
-details{margin-top:8px}summary{font-size:14px;color:var(--ac);cursor:pointer}
+details{margin-top:8px}summary{font-size:15px;color:var(--ac);cursor:pointer}
 textarea,input{width:100%;box-sizing:border-box;margin-top:8px;padding:8px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
 textarea{min-height:70px}
 .tr{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none}
@@ -35,7 +35,7 @@ textarea{min-height:70px}
 .dbox{background:var(--card);border-radius:14px;padding:20px;width:80%;max-width:320px;text-align:center}
 .dbtn{padding:8px 22px;border-radius:8px;font:inherit;border:1px solid var(--ln);background:transparent;color:var(--tx)}
 .dyes{background:#c0392b;border-color:#c0392b;color:#fff}
-.pbox{border:1px solid var(--ln);border-radius:10px;padding:8px 12px;background:var(--bg)}
+.pbox{border:1px solid var(--ln);border-radius:10px;padding:10px 14px;background:var(--bg)}
 .pbox summary{font-weight:600}
 .lnk{background:none;border:0;padding:0;color:var(--ac);font:inherit;font-size:14px;text-decoration:underline}
 .go{margin-top:10px;padding:8px 18px;border:0;border-radius:8px;background:var(--ac);color:var(--bg);font:inherit}
@@ -124,7 +124,7 @@ function render(){
 }
 let ADM="";
 const fmt=x=>{try{return new Date(x).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return ""}};
-const aopen=new Set();
+const aopen=new Set(today>0&&today<=G.length?[String(today)]:[]);let peopleOpen=false;
 function ask(msg,sub,fn){$("#dm").textContent=msg;$("#ds").textContent=sub;$("#dlg").hidden=false;$("#dyes").onclick=()=>{$("#dlg").hidden=true;fn()};$("#dno").onclick=()=>{$("#dlg").hidden=true}}
 function closeAdmin(){ADM="";$("#adminv").hidden=true;$("#app").hidden=false;$("#fbtn").hidden=false;render()}
 async function admin(extra){
@@ -136,14 +136,16 @@ function showAdmin(r){
   $("#gate").hidden=true;$("#app").hidden=true;$("#fbtn").hidden=true;$("#fb").hidden=true;const v=$("#adminv");v.hidden=false;v.replaceChildren();
   const vis={};r.visits.forEach(x=>{vis[x.name]=x});
   const names=[...new Set([...r.visits.map(x=>x.name),...r.members.map(m=>m.name)])];
-  v.append(h("h2",{},"관리자 공간"),h("button",{class:"lnk",onclick:()=>admin()},"새로고침")," ",h("button",{class:"lnk",onclick:closeAdmin},"닫기"),h("h2",{},"들어온 사람 "+names.length+"명"+(r.loading?" · 불러오는 중…":"")));
-  names.forEach(n=>{const m=r.members.find(x=>x.name===n)||{checks:{},notes:{}},x=vis[n];
-    v.append(h("div",{class:"card"},h("div",{class:"t"},n),h("div",{class:"d"},"체크 "+Object.keys(m.checks).length+"/"+G.length+" · 글 "+Object.keys(m.notes).length+"개"+(x?" · 입장 "+x.count+"회 · 최근 "+fmt(x.last):""))))});
+  v.append(h("h2",{},"관리자 공간"),h("button",{class:"lnk",onclick:()=>admin()},"새로고침")," ",h("button",{class:"lnk",onclick:closeAdmin},"닫기"));
+  const pd=h("details",{class:"pbox",style:"margin-bottom:12px",ontoggle:()=>{peopleOpen=pd.open}},h("summary",{},"참여자 ("+names.length+"명"+(r.loading?" · 불러오는 중…":"")+")"),
+    ...names.map(n=>{const m=r.members.find(x=>x.name===n)||{checks:{},notes:{}},x=vis[n];
+      return h("div",{class:"card",style:"margin-top:8px"},h("div",{class:"t"},n),h("div",{class:"d"},"체크 "+Object.keys(m.checks).length+"/"+G.length+" · 글 "+Object.keys(m.notes).length+"개"+(x?" · 입장 "+x.count+"회 · 최근 "+fmt(x.last):"")))}));
+  if(peopleOpen)pd.open=true;v.append(pd);
   v.append(h("h2",{},"보물상자 글 (날짜별)"));
   G.forEach(([g,t],i)=>{const k=String(i+1);
     const ns=r.members.filter(m=>m.notes&&m.notes[k]);
-    const d=h("details",{class:"pbox",style:"margin-bottom:8px",ontoggle:()=>{d.open?aopen.add(k):aopen.delete(k)}},
-      h("summary",{},"12/"+k+" · "+k+"일차 · "+t+" ("+ns.length+")"),
+    const d=h("details",{class:"pbox",style:"margin-bottom:8px"+(today===+k?";border:2px solid #e0a82e":""),ontoggle:()=>{d.open?aopen.add(k):aopen.delete(k)}},
+      h("summary",{},"12/"+k+" · "+k+"일차"+(today===+k?" · 오늘":"")+" · "+t+" ("+ns.length+")"),
       ...(ns.length?ns.map(m=>h("div",{style:"margin-top:8px"},h("p",{class:"note"},h("b",{},m.name+": "),m.notes[k]),h("button",{class:"lnk",onclick:()=>ask("정말 삭제하겠습니까?",m.name+" 님의 "+k+"일차 글",()=>admin({action:"delnote",name:m.name,day:k}))},"삭제"))):[h("p",{class:"d"},"작성된 글이 없어요.")]));
     if(aopen.has(k))d.open=true;
     v.append(d)});
