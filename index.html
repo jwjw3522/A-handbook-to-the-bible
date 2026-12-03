@@ -13,7 +13,7 @@ h1{font-size:22px;margin:0}.sub{color:var(--mu);margin:2px 0 14px}
 #prog,#st{font-size:14px;color:var(--mu);margin:6px 0 4px}#gmsg{color:#b3541e;font-size:14px;min-height:20px}
 h2{font-size:15px;color:var(--ac);margin:22px 0 8px;border-bottom:1px solid var(--ln);padding-bottom:4px}
 .card{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:12px;margin-bottom:8px}
-.card.done{background:var(--ok)}.card.today{border:2px solid var(--ac)}
+.card.done{background:var(--ok)}.card.today{border:2px solid #e0a82e}
 .row{display:flex;align-items:center;gap:10px}.row>div{flex:1;min-width:0}
 .d{font-size:13px;color:var(--mu)}.t{font-weight:600}.who{font-size:13px;color:var(--mu);margin-top:6px}
 .note{margin:6px 0;font-size:14px;white-space:pre-wrap}
@@ -26,8 +26,10 @@ textarea{min-height:70px}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .man{flex:none;padding:6px 12px;border:1px solid var(--ac);border-radius:8px;background:transparent;color:var(--ac);font:inherit;font-size:14px}
 #manual ol{margin:8px 0 0;padding-left:20px}#manual li{margin:6px 0}
+.card{position:relative}
+.star{position:absolute;left:12px;top:-13px;font-size:20px;line-height:1;background:var(--bg);border-radius:50%;padding:1px}
 .card.today.done{border:2px solid #e0a82e}
-#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ac);color:var(--bg);padding:10px 18px;border-radius:20px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .3s;z-index:10}
+#toast{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);max-width:80%;text-align:center;white-space:pre-line;line-height:1.5;background:var(--ac);color:var(--bg);padding:18px 26px;border-radius:18px;font-size:18px;font-weight:600;box-shadow:0 6px 24px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .3s;z-index:10}
 #toast.show{opacity:1}
 .pbox{border:1px solid var(--ln);border-radius:10px;padding:8px 12px;background:var(--bg)}
 .pbox summary{font-weight:600}
@@ -83,7 +85,9 @@ async function push(){
   try{const r=await api({action:"save",name,checks:S.c,notes:S.n});if(!r.ok)throw 0;M=r.members;dirty=false;cacheSave();st("저장됨");render()}
   catch(e){st("저장하지 못했어요. 인터넷을 확인해 주세요.")}
 }
-let tt;function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("show"),2200)}
+const MSG=["수고하셨어요! 👏","꾸준함이 정말 멋져요 ✨","행복합니다!\n여호와의 법을 좋아하며 . . . 읽는 사람 - 시편1:1,2 📖","행복합니다, 하느님의 생각나게 하는 것들을 . . . 마음을 다해 찾는 이들 - 시편119:2 🌱","영적 필요를 느끼는 사람들은 행복합니다 - 마태복음5:3 🌱","당신의 말씀을 잊지 않을 것입니다 - 시편119:16 🔖","내가 당신의 법을 어찌나 사랑하는지요! - 시편119:97 💚"];let lastM=-1;
+const pick=()=>{let i;do{i=Math.floor(Math.random()*MSG.length)}while(i===lastM);lastM=i;return MSG[i]};
+let tt;function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("show"),Math.min(6500,2200+t.length*45))}
 let scrolled=false;const popen=new Set();
 function pastBox(k,notes){const d=h("details",{class:"pbox",ontoggle:()=>{d.open?popen.add(k):popen.delete(k)}},h("summary",{},"보물 상자 열기"),...notes.map(([a,b])=>h("p",{class:"note"},h("b",{},a+": "),b)));if(popen.has(k))d.open=true;return d}
 function render(){
@@ -104,8 +108,9 @@ function render(){
     ta.value=drafts[k]!==undefined?drafts[k]:(S.n[k]||"");
     det.append(ta);
     const card=h("div",{class:"card"+(S.c[k]?" done":"")+(today===n?" today":"")});
-    const btn=h("button",{class:"chk","aria-label":"읽음 표시",onclick:()=>{if(S.c[k])delete S.c[k];else{S.c[k]=1;toast("수고하셨어요! 🎉")}queue();render()}},S.c[k]?"✓":"");
-    card.append(h("div",{class:"row"},h("div",{},h("div",{class:"d"},"12/"+n+" · "+n+"일차"+(today===n?" · 오늘"+(S.c[k]?" ⭐":""):"")),h("div",{class:"t"},t)),btn),
+    if(today===n)card.append(h("span",{class:"star","aria-hidden":"true"},"⭐"));
+    const btn=h("button",{class:"chk","aria-label":"읽음 표시",onclick:()=>{if(S.c[k])delete S.c[k];else{S.c[k]=1;toast(pick())}queue();render()}},S.c[k]?"✓":"");
+    card.append(h("div",{class:"row"},h("div",{},h("div",{class:"d"},"12/"+n+" · "+n+"일차"+(today===n?" · 오늘":"")),h("div",{class:"t"},t)),btn),
       ...(who.length?[h("div",{class:"who"},"✓ "+who.join(", "))]:[]),
       ...(today>0&&n<today&&notes.length?[pastBox(k,notes)]:notes.map(([a,b])=>h("p",{class:"note"},h("b",{},a+": "),b))),det);
     list.append(card);
