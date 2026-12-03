@@ -94,7 +94,7 @@ const MSG=["수고하셨어요! 👏","꾸준함이 정말 멋져요 ✨","행�
 const pick=()=>{let i;do{i=Math.floor(Math.random()*MSG.length)}while(i===lastM);lastM=i;return MSG[i]};
 let tt;function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("show"),Math.min(6500,2200+t.length*45))}
 let scrolled=false;const popen=new Set();
-function pastBox(k,notes){const d=h("details",{class:"pbox",ontoggle:()=>{d.open?popen.add(k):popen.delete(k)}},h("summary",{},"보물 상자 열기"),...notes.map(([a,b])=>h("p",{class:"note"},h("b",{},a+": "),b)));if(popen.has(k))d.open=true;return d}
+function pastBox(k,notes){const d=h("details",{class:"pbox",ontoggle:()=>{d.open?popen.add(k):popen.delete(k)}},h("summary",{},"함께 찾은 보물"),...notes.map(([a,b])=>h("p",{class:"note"},h("b",{},a+": "),b)));if(popen.has(k))d.open=true;return d}
 function render(){
   if(document.activeElement&&document.activeElement.tagName==="TEXTAREA"){pending=true;return}
   pending=false;
@@ -117,7 +117,7 @@ function render(){
     const btn=h("button",{class:"chk","aria-label":"읽음 표시",onclick:()=>{if(S.c[k])delete S.c[k];else{S.c[k]=1;toast(pick())}queue();render()}},S.c[k]?"✓":"");
     card.append(h("div",{class:"row"},h("div",{},h("div",{class:"d"},"12/"+n+" · "+n+"일차"+(today===n?" · 오늘":"")),h("div",{class:"t"},t)),btn),
       ...(who.length?[h("div",{class:"who"},"✓ "+who.join(", "))]:[]),
-      ...(today>0&&n<today&&notes.length?[pastBox(k,notes)]:notes.map(([a,b])=>h("p",{class:"note"},h("b",{},a+": "),b))),det);
+      det,...(today>0&&n<today&&notes.length?[pastBox(k,notes)]:notes.map(([a,b])=>h("p",{class:"note"},h("b",{},a+": "),b))));
     list.append(card);
   });
   if(!scrolled){const el=list.querySelector(".today");if(el){scrolled=true;setTimeout(()=>el.scrollIntoView({block:"center"}),50)}}
