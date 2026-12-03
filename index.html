@@ -31,6 +31,10 @@ textarea{min-height:70px}
 .card.today.done{border:2px solid #e0a82e}
 #toast{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);max-width:80%;text-align:center;white-space:pre-line;line-height:1.5;background:var(--ac);color:var(--bg);padding:18px 26px;border-radius:18px;font-size:18px;font-weight:600;box-shadow:0 6px 24px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .3s;z-index:10}
 #toast.show{opacity:1}
+#dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:20}
+.dbox{background:var(--card);border-radius:14px;padding:20px;width:80%;max-width:320px;text-align:center}
+.dbtn{padding:8px 22px;border-radius:8px;font:inherit;border:1px solid var(--ln);background:transparent;color:var(--tx)}
+.dyes{background:#c0392b;border-color:#c0392b;color:#fff}
 .pbox{border:1px solid var(--ln);border-radius:10px;padding:8px 12px;background:var(--bg)}
 .pbox summary{font-weight:600}
 .lnk{background:none;border:0;padding:0;color:var(--ac);font:inherit;font-size:14px;text-decoration:underline}
@@ -46,6 +50,7 @@ textarea{min-height:70px}
 <div id="app" hidden><div class="bar"><i id="fill"></i></div><div id="prog"></div><div id="st"></div><div id="list"></div><div style="margin-top:24px;text-align:center"><button class="lnk" id="out">이름 바꾸기</button><span class="d"> · </span><button class="lnk" id="adm">관리자 전환</button></div></div>
 </main>
 <div id="toast" role="status"></div>
+<div id="dlg" hidden><div class="dbox"><div class="t" id="dm"></div><div class="d" id="ds" style="margin-top:6px"></div><div style="margin-top:16px;display:flex;gap:10px;justify-content:center"><button class="dbtn dno" id="dno">취소</button><button class="dbtn dyes" id="dyes">삭제</button></div></div></div>
 <script>
 const URL_="https://script.google.com/macros/s/AKfycbzfWIYgenJI8_PQeVUUQPtTFVoRGETpzivAZe1afGCnbiCa9_o7-MENMHvNYA16UjOO/exec";
 const G=[["","이 책을 활용하는 방법"],["에스겔","이 책이 중요한 이유"],["","에스겔서 소개"],["","이 책의 내용"],["","26-가 성경의 다른 책들과 관련된 내용"],["","26-나 바빌론에 유배된 유대인들의 삶"],["","26-다 에스겔의 삶과 예언"],["","26-라 에스겔이 본 성전 환상"],["","에스겔서에서 얻을 수 있는 유익"],
@@ -119,29 +124,35 @@ function render(){
 }
 let ADM="";
 const fmt=x=>{try{return new Date(x).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return ""}};
+const aopen=new Set();
+function ask(msg,sub,fn){$("#dm").textContent=msg;$("#ds").textContent=sub;$("#dlg").hidden=false;$("#dyes").onclick=()=>{$("#dlg").hidden=true;fn()};$("#dno").onclick=()=>{$("#dlg").hidden=true}}
+function closeAdmin(){ADM="";$("#adminv").hidden=true;$("#app").hidden=false;$("#fbtn").hidden=false;render()}
 async function admin(extra){
   try{const r=await api(Object.assign({action:"admin",admin:ADM},extra||{}));
-    if(!r.ok){alert(r.error==="admin"?"관리자 코드가 맞지 않아요.":"잠시 후 다시 시도해 주세요.");return}
+    if(!r.ok){alert(r.error==="admin"?"관리자 코드가 맞지 않아요.":"잠시 후 다시 시도해 주세요.");if(r.error==="admin")closeAdmin();return}
     showAdmin(r)}catch(e){alert("연결하지 못했어요. 인터넷을 확인해 주세요.")}
 }
 function showAdmin(r){
   $("#gate").hidden=true;$("#app").hidden=true;$("#fbtn").hidden=true;$("#fb").hidden=true;const v=$("#adminv");v.hidden=false;v.replaceChildren();
   const vis={};r.visits.forEach(x=>{vis[x.name]=x});
   const names=[...new Set([...r.visits.map(x=>x.name),...r.members.map(m=>m.name)])];
-  v.append(h("h2",{},"관리자 공간"),h("button",{class:"lnk",onclick:()=>admin()},"새로고침")," ",h("button",{class:"lnk",onclick:()=>{ADM="";v.hidden=true;$("#app").hidden=false;$("#fbtn").hidden=false;render()}},"닫기"),h("h2",{},"들어온 사람 "+names.length+"명"));
+  v.append(h("h2",{},"관리자 공간"),h("button",{class:"lnk",onclick:()=>admin()},"새로고침")," ",h("button",{class:"lnk",onclick:closeAdmin},"닫기"),h("h2",{},"들어온 사람 "+names.length+"명"+(r.loading?" · 불러오는 중…":"")));
   names.forEach(n=>{const m=r.members.find(x=>x.name===n)||{checks:{},notes:{}},x=vis[n];
     v.append(h("div",{class:"card"},h("div",{class:"t"},n),h("div",{class:"d"},"체크 "+Object.keys(m.checks).length+"/"+G.length+" · 글 "+Object.keys(m.notes).length+"개"+(x?" · 입장 "+x.count+"회 · 최근 "+fmt(x.last):""))))});
-  v.append(h("h2",{},"보물상자 글"));
-  let any=false;
-  G.forEach(([g,t],i)=>{const k=String(i+1);r.members.forEach(m=>{if(m.notes[k]){any=true;
-    v.append(h("div",{class:"card"},h("div",{class:"d"},k+"일차 · "+t),h("p",{class:"note"},h("b",{},m.name+": "),m.notes[k]),h("button",{class:"lnk",onclick:()=>{if(confirm(m.name+" 님의 "+k+"일차 글을 삭제할까요?"))admin({action:"delnote",name:m.name,day:k})}},"삭제")))}})});
-  if(!any)v.append(h("p",{class:"d"},"아직 글이 없어요."));
+  v.append(h("h2",{},"보물상자 글 (날짜별)"));
+  G.forEach(([g,t],i)=>{const k=String(i+1);
+    const ns=r.members.filter(m=>m.notes&&m.notes[k]);
+    const d=h("details",{class:"pbox",style:"margin-bottom:8px",ontoggle:()=>{d.open?aopen.add(k):aopen.delete(k)}},
+      h("summary",{},"12/"+k+" · "+k+"일차 · "+t+" ("+ns.length+")"),
+      ...(ns.length?ns.map(m=>h("div",{style:"margin-top:8px"},h("p",{class:"note"},h("b",{},m.name+": "),m.notes[k]),h("button",{class:"lnk",onclick:()=>ask("정말 삭제하겠습니까?",m.name+" 님의 "+k+"일차 글",()=>admin({action:"delnote",name:m.name,day:k}))},"삭제"))):[h("p",{class:"d"},"작성된 글이 없어요.")]));
+    if(aopen.has(k))d.open=true;
+    v.append(d)});
   v.append(h("h2",{},"문의사항"));
   const fb=r.feedback||[];
-  if(!fb.length)v.append(h("p",{class:"d"},"아직 문의사항이 없어요."));
+  if(r.loading)v.append(h("p",{class:"d"},"불러오는 중…"));else if(!fb.length)v.append(h("p",{class:"d"},"아직 문의사항이 없어요."));
   fb.slice().reverse().forEach(x=>v.append(h("div",{class:"card"},h("div",{class:"d"},x.name+" · "+fmt(x.time)),h("p",{class:"note"},x.text))));
 }
-$("#adm").onclick=()=>{const c=prompt("관리자 코드를 입력하세요");if(!c)return;ADM=c.trim();admin()};
+$("#adm").onclick=()=>{const c=prompt("관리자 코드를 입력하세요");if(!c)return;ADM=c.trim();showAdmin({members:M,visits:[],feedback:[],loading:true});admin()};
 $("#out").onclick=async()=>{if(name){clearTimeout(timer);await push()}try{localStorage.removeItem(ID);localStorage.removeItem(CK)}catch(e){}name="";code="";M=[];S={c:{},n:{}};drafts={};$("#in").value="";$("#ic").value="";gate("")};
 $("#man").onclick=()=>{$("#manual").hidden=!$("#manual").hidden};
 $("#fbtn").onclick=()=>{$("#fb").hidden=!$("#fb").hidden;$("#fbm").textContent=""};
