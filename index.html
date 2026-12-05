@@ -93,6 +93,7 @@ async function push(){
 const MSG=["수고하셨어요! 👏","꾸준함이 정말 멋져요 ✨","행복합니다!\n여호와의 법을 좋아하며 . . . 읽는 사람 - 시편1:1,2 📖","행복합니다, 하느님의 생각나게 하는 것들을 . . . 마음을 다해 찾는 이들 - 시편119:2 🌱","영적 필요를 느끼는 사람들은 행복합니다 - 마태복음5:3 🌱","당신의 말씀을 잊지 않을 것입니다 - 시편119:16 🔖","내가 당신의 법을 어찌나 사랑하는지요! - 시편119:97 💚"];let lastM=-1;
 const pick=()=>{let i;do{i=Math.floor(Math.random()*MSG.length)}while(i===lastM);lastM=i;return MSG[i]};
 let tt;function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("show"),Math.min(6500,2200+t.length*45))}
+const nTxt=v=>typeof v==="string"?v:((v&&v.x)||"");const nTime=v=>(v&&typeof v==="object"&&v.t)||0;
 let scrolled=false;const popen=new Set();
 function pastBox(k,notes){const d=h("details",{class:"pbox",ontoggle:()=>{d.open?popen.add(k):popen.delete(k)}},h("summary",{},"함께 찾은 보물"),...notes.map(([a,b])=>h("p",{class:"note"},h("b",{},a+": "),b)));if(popen.has(k))d.open=true;return d}
 function render(){
@@ -104,17 +105,19 @@ function render(){
   G.forEach(([g,t],i)=>{
     const n=i+1,k=String(n);
     if(g)list.append(h("h2",{},g));
-    const who=M.filter(m=>m.name!==name&&m.checks&&m.checks[k]).map(m=>m.name);
-    const notes=[];if(S.n[k])notes.push([name,S.n[k]]);
-    M.forEach(m=>{if(m.name!==name&&m.notes&&m.notes[k])notes.push([m.name,m.notes[k]])});
+    const wl=M.filter(m=>m.name!==name&&m.checks&&m.checks[k]).map(m=>[m.name,Number(m.checks[k])||0]);if(S.c[k])wl.push([name,Number(S.c[k])||0]);
+    const who=wl.sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+    const notes=[];if(nTxt(S.n[k]))notes.push([name,nTxt(S.n[k]),nTime(S.n[k])]);
+    M.forEach(m=>{if(m.name!==name&&m.notes&&nTxt(m.notes[k]))notes.push([m.name,nTxt(m.notes[k]),nTime(m.notes[k])])});
+    notes.sort((a,b)=>b[2]-a[2]);
     const det=h("details",{ontoggle:()=>{det.open?open.add(k):open.delete(k)}},h("summary",{},"📖 보물상자"));
     if(open.has(k))det.open=true;
-    const ta=h("textarea",{placeholder:"얻은 유익을 적어 보세요",oninput:()=>{drafts[k]=ta.value;const v=ta.value.trim();if(v)S.n[k]=ta.value;else delete S.n[k];queue()},onblur:()=>setTimeout(()=>{if(pending)render()},300)});
-    ta.value=drafts[k]!==undefined?drafts[k]:(S.n[k]||"");
+    const ta=h("textarea",{placeholder:"얻은 유익을 적어 보세요",oninput:()=>{drafts[k]=ta.value;const v=ta.value.trim();if(v)S.n[k]={x:ta.value,t:Date.now()};else delete S.n[k];queue()},onblur:()=>setTimeout(()=>{if(pending)render()},300)});
+    ta.value=drafts[k]!==undefined?drafts[k]:nTxt(S.n[k]);
     det.append(ta);
     const card=h("div",{class:"card"+(S.c[k]?" done":"")+(today===n?" today":"")});
     if(today===n)card.append(h("span",{class:"star","aria-hidden":"true"},"⭐"));
-    const btn=h("button",{class:"chk","aria-label":"읽음 표시",onclick:()=>{if(S.c[k])delete S.c[k];else{S.c[k]=1;toast(pick())}queue();render()}},S.c[k]?"✓":"");
+    const btn=h("button",{class:"chk","aria-label":"읽음 표시",onclick:()=>{if(S.c[k])delete S.c[k];else{S.c[k]=Date.now();toast(pick())}queue();render()}},S.c[k]?"✓":"");
     card.append(h("div",{class:"row"},h("div",{},h("div",{class:"d"},"12/"+n+" · "+n+"일차"+(today===n?" · 오늘":"")),h("div",{class:"t"},t)),btn),
       ...(who.length?[h("div",{class:"who"},"✓ "+who.join(", "))]:[]),
       det,...(today>0&&n<today&&notes.length?[pastBox(k,notes)]:notes.map(([a,b])=>h("p",{class:"note"},h("b",{},a+": "),b))));
@@ -143,10 +146,10 @@ function showAdmin(r){
   if(peopleOpen)pd.open=true;v.append(pd);
   v.append(h("h2",{},"보물상자 글 (날짜별)"));
   G.forEach(([g,t],i)=>{const k=String(i+1);
-    const ns=r.members.filter(m=>m.notes&&m.notes[k]);
+    const ns=r.members.filter(m=>m.notes&&nTxt(m.notes[k])).sort((a,b)=>nTime(b.notes[k])-nTime(a.notes[k]));
     const d=h("details",{class:"pbox",style:"margin-bottom:8px"+(today===+k?";border:2px solid #e0a82e":""),ontoggle:()=>{d.open?aopen.add(k):aopen.delete(k)}},
       h("summary",{},"12/"+k+" · "+k+"일차"+(today===+k?" · 오늘":"")+" · "+t+" ("+ns.length+")"),
-      ...(ns.length?ns.map(m=>h("div",{style:"margin-top:8px"},h("p",{class:"note"},h("b",{},m.name+": "),m.notes[k]),h("button",{class:"lnk",onclick:()=>ask("정말 삭제하겠습니까?",m.name+" 님의 "+k+"일차 글",()=>admin({action:"delnote",name:m.name,day:k}))},"삭제"))):[h("p",{class:"d"},"작성된 글이 없어요.")]));
+      ...(ns.length?ns.map(m=>h("div",{style:"margin-top:8px"},h("p",{class:"note"},h("b",{},m.name+": "),nTxt(m.notes[k])),h("button",{class:"lnk",onclick:()=>ask("정말 삭제하겠습니까?",m.name+" 님의 "+k+"일차 글",()=>admin({action:"delnote",name:m.name,day:k}))},"삭제"))):[h("p",{class:"d"},"작성된 글이 없어요.")]));
     if(aopen.has(k))d.open=true;
     v.append(d)});
   v.append(h("h2",{},"문의사항"));
