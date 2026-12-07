@@ -112,7 +112,7 @@ function react(author,k,e){const key=author+"|"+k;S.c.r=S.c.r||{};const l=rl(S.c
 function info(t,sub){$("#dm").textContent=t;$("#ds").style.whiteSpace="pre-line";$("#ds").textContent=sub;$("#dyes").hidden=true;$("#dno").textContent="닫기";$("#dlg").hidden=false;$("#dno").onclick=()=>{$("#dlg").hidden=true;$("#dyes").hidden=false;$("#dno").textContent="취소";$("#ds").style.whiteSpace=""}}
 function lp(el,fn){let t=null,x=0,y=0;
   const clr=()=>{clearTimeout(t);t=null};
-  el.addEventListener("pointerdown",ev=>{x=ev.clientX;y=ev.clientY;clr();t=setTimeout(()=>{t=null;if(navigator.vibrate)navigator.vibrate(15);fn()},500)});
+  el.addEventListener("pointerdown",ev=>{el._lp=false;x=ev.clientX;y=ev.clientY;clr();t=setTimeout(()=>{t=null;el._lp=true;if(navigator.vibrate)navigator.vibrate(15);fn()},500)});
   el.addEventListener("pointermove",ev=>{if(t&&(Math.abs(ev.clientX-x)>10||Math.abs(ev.clientY-y)>10))clr()});
   ["pointerup","pointercancel","pointerleave"].forEach(n=>el.addEventListener(n,clr));
   el.addEventListener("contextmenu",ev=>ev.preventDefault())}
@@ -122,7 +122,7 @@ function noteEl(a,b,k){
   const o=reactors(a,k),es=Object.keys(o).sort((x,y)=>o[y].length-o[x].length),mine=rl(S.c.r&&S.c.r[a+"|"+k]);
   const p=h("p",{class:"note"},h("b",{},a+": "),b);
   lp(p,()=>pick6(a,k));
-  const chips=es.map(e=>{const c=h("span",{class:"rxc"+(mine.indexOf(e)>=0?" on":"")},e+" "+o[e].length);lp(c,()=>info("공감한 사람",e+" "+o[e].join(", ")));return c});
+  const chips=es.map(e=>{const c=h("span",{class:"rxc"+(mine.indexOf(e)>=0?" on":"")},e+" "+o[e].length);lp(c,()=>info("공감한 사람",e+" "+o[e].join(", ")));c.addEventListener("click",()=>{if(c._lp){c._lp=false;return}react(a,k,e)});return c});
   return h("div",{},p,chips.length?h("div",{class:"rx"},...chips):null)}
 let scrolled=false;const popen=new Set();
 function pastBox(k,notes){const d=h("details",{class:"pbox",ontoggle:()=>{d.open?popen.add(k):popen.delete(k)}},h("summary",{},"함께 찾은 보물"),...notes.map(([a,b])=>noteEl(a,b,k)));if(popen.has(k))d.open=true;return d}
