@@ -35,6 +35,11 @@ textarea{min-height:70px}
 .dbox{background:var(--card);border-radius:14px;padding:20px;width:80%;max-width:320px;text-align:center}
 .dbtn{padding:8px 22px;border-radius:8px;font:inherit;border:1px solid var(--ln);background:transparent;color:var(--tx)}
 .dyes{background:#c0392b;border-color:#c0392b;color:#fff}
+.rx{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 10px}
+.rxb{border:1px solid var(--ln);border-radius:14px;background:transparent;color:var(--tx);font:inherit;font-size:14px;padding:2px 10px}
+.tray{display:inline-flex;gap:2px}
+.em{border:0;background:transparent;font-size:22px;padding:2px 5px;border-radius:8px}
+.em.on{background:var(--ok)}
 .pbox{border:1px solid var(--ln);border-radius:10px;padding:10px 14px;background:var(--bg)}
 .pbox summary{font-weight:600}
 .lnk{background:none;border:0;padding:0;color:var(--ac);font:inherit;font-size:14px;text-decoration:underline}
@@ -94,12 +99,28 @@ const MSG=["수고하셨어요! 👏","꾸준함이 정말 멋져요 ✨","행�
 const pick=()=>{let i;do{i=Math.floor(Math.random()*MSG.length)}while(i===lastM);lastM=i;return MSG[i]};
 let tt;function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("show"),Math.min(6500,2200+t.length*45))}
 const nTxt=v=>typeof v==="string"?v:((v&&v.x)||"");const nTime=v=>(v&&typeof v==="object"&&v.t)||0;
+const cnt=o=>Object.keys(o||{}).filter(x=>x!=="r").length;
+const EMO=["❤️","💙","👍","😂","😮","😢"];
+const rl=v=>Array.isArray(v)?v:(v?[v]:[]);const trayOpen=new Set();
+function reactors(author,k){const key=author+"|"+k,o={};const add=(n,l)=>{rl(l).forEach(e=>{(o[e]=o[e]||[]).push(n)})};
+  M.forEach(m=>{if(m.name!==name&&m.checks&&m.checks.r)add(m.name,m.checks.r[key])});
+  add(name,S.c.r&&S.c.r[key]);return o}
+function react(author,k,e){const key=author+"|"+k;S.c.r=S.c.r||{};const l=rl(S.c.r[key]).slice();const i=l.indexOf(e);if(i>=0)l.splice(i,1);else l.push(e);if(l.length)S.c.r[key]=l;else delete S.c.r[key];if(!Object.keys(S.c.r).length)delete S.c.r;queue();render()}
+function info(t,sub){$("#dm").textContent=t;$("#ds").style.whiteSpace="pre-line";$("#ds").textContent=sub;$("#dyes").hidden=true;$("#dno").textContent="닫기";$("#dlg").hidden=false;$("#dno").onclick=()=>{$("#dlg").hidden=true;$("#dyes").hidden=false;$("#dno").textContent="취소";$("#ds").style.whiteSpace=""}}
+function noteEl(a,b,k){
+  const o=reactors(a,k),es=Object.keys(o).sort((x,y)=>o[y].length-o[x].length),mine=rl(S.c.r&&S.c.r[a+"|"+k]),tk=a+"|"+k;
+  const tray=h("span",{class:"tray",hidden:!trayOpen.has(tk)},...EMO.map(e=>h("button",{class:"em"+(mine.indexOf(e)>=0?" on":""),"aria-label":e,onclick:()=>react(a,k,e)},e)));
+  return h("div",{},h("p",{class:"note"},h("b",{},a+": "),b),
+    h("div",{class:"rx"},
+      h("button",{class:"rxb",onclick:()=>{tray.hidden=!tray.hidden;if(tray.hidden)trayOpen.delete(tk);else trayOpen.add(tk)}},"😊 공감"),
+      ...(es.length?[h("button",{class:"rxb",onclick:()=>info("공감한 사람",es.map(e=>e+" "+o[e].join(", ")).join("\n"))},es.map(e=>e+" "+o[e].length).join("  "))]:[]),
+      tray))}
 let scrolled=false;const popen=new Set();
-function pastBox(k,notes){const d=h("details",{class:"pbox",ontoggle:()=>{d.open?popen.add(k):popen.delete(k)}},h("summary",{},"함께 찾은 보물"),...notes.map(([a,b])=>h("p",{class:"note"},h("b",{},a+": "),b)));if(popen.has(k))d.open=true;return d}
+function pastBox(k,notes){const d=h("details",{class:"pbox",ontoggle:()=>{d.open?popen.add(k):popen.delete(k)}},h("summary",{},"함께 찾은 보물"),...notes.map(([a,b])=>noteEl(a,b,k)));if(popen.has(k))d.open=true;return d}
 function render(){
   if(document.activeElement&&document.activeElement.tagName==="TEXTAREA"){pending=true;return}
   pending=false;
-  const n0=Object.keys(S.c).length;
+  const n0=cnt(S.c);
   $("#fill").style.width=(n0/G.length*100)+"%";$("#prog").textContent=name+" · 내 진행 "+n0+" / "+G.length+"일";
   const list=$("#list");list.replaceChildren();
   G.forEach(([g,t],i)=>{
@@ -120,7 +141,7 @@ function render(){
     const btn=h("button",{class:"chk","aria-label":"읽음 표시",onclick:()=>{if(S.c[k])delete S.c[k];else{S.c[k]=Date.now();toast(pick())}queue();render()}},S.c[k]?"✓":"");
     card.append(h("div",{class:"row"},h("div",{},h("div",{class:"d"},"12/"+n+" · "+n+"일차"+(today===n?" · 오늘":"")),h("div",{class:"t"},t)),btn),
       ...(who.length?[h("div",{class:"who"},"✓ "+who.join(", "))]:[]),
-      det,...(today>0&&n<today&&notes.length?[pastBox(k,notes)]:notes.map(([a,b])=>h("p",{class:"note"},h("b",{},a+": "),b))));
+      det,...(today>0&&n<today&&notes.length?[pastBox(k,notes)]:notes.map(([a,b])=>noteEl(a,b,k))));
     list.append(card);
   });
   if(!scrolled){const el=list.querySelector(".today");if(el){scrolled=true;setTimeout(()=>el.scrollIntoView({block:"center"}),50)}}
@@ -128,7 +149,7 @@ function render(){
 let ADM="";
 const fmt=x=>{try{return new Date(x).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return ""}};
 const aopen=new Set(today>0&&today<=G.length?[String(today)]:[]);let peopleOpen=false;
-function ask(msg,sub,fn){$("#dm").textContent=msg;$("#ds").textContent=sub;$("#dlg").hidden=false;$("#dyes").onclick=()=>{$("#dlg").hidden=true;fn()};$("#dno").onclick=()=>{$("#dlg").hidden=true}}
+function ask(msg,sub,fn){$("#dyes").hidden=false;$("#dno").textContent="취소";$("#ds").style.whiteSpace="";$("#dm").textContent=msg;$("#ds").textContent=sub;$("#dlg").hidden=false;$("#dyes").onclick=()=>{$("#dlg").hidden=true;fn()};$("#dno").onclick=()=>{$("#dlg").hidden=true}}
 function closeAdmin(){ADM="";$("#adminv").hidden=true;$("#app").hidden=false;$("#fbtn").hidden=false;render()}
 async function admin(extra){
   try{const r=await api(Object.assign({action:"admin",admin:ADM},extra||{}));
@@ -142,7 +163,7 @@ function showAdmin(r){
   v.append(h("h2",{},"관리자 공간"),h("button",{class:"lnk",onclick:()=>admin()},"새로고침")," ",h("button",{class:"lnk",onclick:closeAdmin},"닫기"));
   const pd=h("details",{class:"pbox",style:"margin-bottom:12px",ontoggle:()=>{peopleOpen=pd.open}},h("summary",{},"참여자 ("+names.length+"명"+(r.loading?" · 불러오는 중…":"")+")"),
     ...names.map(n=>{const m=r.members.find(x=>x.name===n)||{checks:{},notes:{}},x=vis[n];
-      return h("div",{class:"card",style:"margin-top:8px"},h("div",{class:"t"},n),h("div",{class:"d"},"체크 "+Object.keys(m.checks).length+"/"+G.length+" · 글 "+Object.keys(m.notes).length+"개"+(x?" · 입장 "+x.count+"회 · 최근 "+fmt(x.last):"")))}));
+      return h("div",{class:"card",style:"margin-top:8px"},h("div",{class:"t"},n),h("div",{class:"d"},"체크 "+cnt(m.checks)+"/"+G.length+" · 글 "+Object.keys(m.notes).length+"개"+(x?" · 입장 "+x.count+"회 · 최근 "+fmt(x.last):"")))}));
   if(peopleOpen)pd.open=true;v.append(pd);
   v.append(h("h2",{},"보물상자 글 (날짜별)"));
   G.forEach(([g,t],i)=>{const k=String(i+1);
