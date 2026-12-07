@@ -16,7 +16,7 @@ h2{font-size:15px;color:var(--ac);margin:22px 0 8px;border-bottom:1px solid var(
 .card.done{background:var(--ok)}.card.today{border:2px solid #e0a82e}
 .row{display:flex;align-items:center;gap:10px}.row>div{flex:1;min-width:0}
 .d{font-size:14px;color:var(--mu)}.t{font-weight:600;font-size:17px}.who{font-size:14px;color:var(--mu);margin-top:6px}
-.note{margin:6px 0;font-size:15px;white-space:pre-wrap}
+.note{margin:6px 0;font-size:15px;white-space:pre-wrap;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .chk{width:44px;height:44px;border-radius:10px;border:2px solid var(--ac);background:transparent;color:var(--ac);font-size:22px;flex:none}
 .done .chk{background:var(--ac);color:var(--bg)}
 details{margin-top:8px}summary{font-size:15px;color:var(--ac);cursor:pointer}
@@ -31,14 +31,16 @@ textarea{min-height:70px}
 .card.today.done{border:2px solid #e0a82e}
 #toast{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);max-width:80%;text-align:center;white-space:pre-line;line-height:1.5;background:var(--ac);color:var(--bg);padding:18px 26px;border-radius:18px;font-size:18px;font-weight:600;box-shadow:0 6px 24px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .3s;z-index:10}
 #toast.show{opacity:1}
-#dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:20}
+#dlg,#pk{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:20}
 .dbox{background:var(--card);border-radius:14px;padding:20px;width:80%;max-width:320px;text-align:center}
 .dbtn{padding:8px 22px;border-radius:8px;font:inherit;border:1px solid var(--ln);background:transparent;color:var(--tx)}
 .dyes{background:#c0392b;border-color:#c0392b;color:#fff}
 .rx{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 10px}
 .rxb{border:1px solid var(--ln);border-radius:14px;background:transparent;color:var(--tx);font:inherit;font-size:14px;padding:2px 10px}
 .tray{display:inline-flex;gap:2px}
-.em{border:0;background:transparent;font-size:22px;padding:2px 5px;border-radius:8px}
+.em{border:0;background:transparent;font-size:28px;padding:4px 7px;border-radius:8px}
+.rxc{border:1px solid var(--ln);border-radius:14px;padding:2px 10px;font-size:14px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.rxc.on{background:var(--ok)}
 .em.on{background:var(--ok)}
 .pbox{border:1px solid var(--ln);border-radius:10px;padding:10px 14px;background:var(--bg)}
 .pbox summary{font-weight:600}
@@ -55,6 +57,7 @@ textarea{min-height:70px}
 <div id="app" hidden><div class="bar"><i id="fill"></i></div><div id="prog"></div><div id="st"></div><div id="list"></div><div style="margin-top:24px;text-align:center"><button class="lnk" id="out">이름 바꾸기</button><span class="d"> · </span><button class="lnk" id="adm">관리자 전환</button></div></div>
 </main>
 <div id="toast" role="status"></div>
+<div id="pk" hidden><div class="dbox"><div class="d" id="pkt"></div><div id="pke" style="display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin-top:10px"></div></div></div>
 <div id="dlg" hidden><div class="dbox"><div class="t" id="dm"></div><div class="d" id="ds" style="margin-top:6px"></div><div style="margin-top:16px;display:flex;gap:10px;justify-content:center"><button class="dbtn dno" id="dno">취소</button><button class="dbtn dyes" id="dyes">삭제</button></div></div></div>
 <script>
 const URL_="https://script.google.com/macros/s/AKfycbzfWIYgenJI8_PQeVUUQPtTFVoRGETpzivAZe1afGCnbiCa9_o7-MENMHvNYA16UjOO/exec";
@@ -107,14 +110,20 @@ function reactors(author,k){const key=author+"|"+k,o={};const add=(n,l)=>{rl(l).
   add(name,S.c.r&&S.c.r[key]);return o}
 function react(author,k,e){const key=author+"|"+k;S.c.r=S.c.r||{};const l=rl(S.c.r[key]).slice();const i=l.indexOf(e);if(i>=0)l.splice(i,1);else l.push(e);if(l.length)S.c.r[key]=l;else delete S.c.r[key];if(!Object.keys(S.c.r).length)delete S.c.r;queue();render()}
 function info(t,sub){$("#dm").textContent=t;$("#ds").style.whiteSpace="pre-line";$("#ds").textContent=sub;$("#dyes").hidden=true;$("#dno").textContent="닫기";$("#dlg").hidden=false;$("#dno").onclick=()=>{$("#dlg").hidden=true;$("#dyes").hidden=false;$("#dno").textContent="취소";$("#ds").style.whiteSpace=""}}
+function lp(el,fn){let t=null,x=0,y=0;
+  const clr=()=>{clearTimeout(t);t=null};
+  el.addEventListener("pointerdown",ev=>{x=ev.clientX;y=ev.clientY;clr();t=setTimeout(()=>{t=null;if(navigator.vibrate)navigator.vibrate(15);fn()},500)});
+  el.addEventListener("pointermove",ev=>{if(t&&(Math.abs(ev.clientX-x)>10||Math.abs(ev.clientY-y)>10))clr()});
+  ["pointerup","pointercancel","pointerleave"].forEach(n=>el.addEventListener(n,clr));
+  el.addEventListener("contextmenu",ev=>ev.preventDefault())}
+function pick6(a,k){const mine=rl(S.c.r&&S.c.r[a+"|"+k]);$("#pkt").textContent=a+" 님의 글에 공감하기";
+  $("#pke").replaceChildren(...EMO.map(e=>h("button",{class:"em"+(mine.indexOf(e)>=0?" on":""),"aria-label":e,onclick:()=>{$("#pk").hidden=true;react(a,k,e)}},e)));$("#pk").hidden=false}
 function noteEl(a,b,k){
-  const o=reactors(a,k),es=Object.keys(o).sort((x,y)=>o[y].length-o[x].length),mine=rl(S.c.r&&S.c.r[a+"|"+k]),tk=a+"|"+k;
-  const tray=h("span",{class:"tray",hidden:!trayOpen.has(tk)},...EMO.map(e=>h("button",{class:"em"+(mine.indexOf(e)>=0?" on":""),"aria-label":e,onclick:()=>react(a,k,e)},e)));
-  return h("div",{},h("p",{class:"note"},h("b",{},a+": "),b),
-    h("div",{class:"rx"},
-      h("button",{class:"rxb",onclick:()=>{tray.hidden=!tray.hidden;if(tray.hidden)trayOpen.delete(tk);else trayOpen.add(tk)}},"😊 공감"),
-      ...(es.length?[h("button",{class:"rxb",onclick:()=>info("공감한 사람",es.map(e=>e+" "+o[e].join(", ")).join("\n"))},es.map(e=>e+" "+o[e].length).join("  "))]:[]),
-      tray))}
+  const o=reactors(a,k),es=Object.keys(o).sort((x,y)=>o[y].length-o[x].length),mine=rl(S.c.r&&S.c.r[a+"|"+k]);
+  const p=h("p",{class:"note"},h("b",{},a+": "),b);
+  lp(p,()=>pick6(a,k));
+  const chips=es.map(e=>{const c=h("span",{class:"rxc"+(mine.indexOf(e)>=0?" on":"")},e+" "+o[e].length);lp(c,()=>info("공감한 사람",e+" "+o[e].join(", ")));return c});
+  return h("div",{},p,chips.length?h("div",{class:"rx"},...chips):null)}
 let scrolled=false;const popen=new Set();
 function pastBox(k,notes){const d=h("details",{class:"pbox",ontoggle:()=>{d.open?popen.add(k):popen.delete(k)}},h("summary",{},"함께 찾은 보물"),...notes.map(([a,b])=>noteEl(a,b,k)));if(popen.has(k))d.open=true;return d}
 function render(){
@@ -189,6 +198,7 @@ $("#fbs").onclick=async()=>{
   try{const r=await api({action:"feedback",name,text:tx});if(!r.ok)throw 0;$("#fbt").value="";$("#fbm").textContent="보냈어요. 고마워요."}
   catch(e){$("#fbm").textContent="보내지 못했어요. 인터넷을 확인하고 다시 시도해 주세요."}
 };
+$("#pk").onclick=ev=>{if(ev.target.id==="pk")$("#pk").hidden=true};
 $("#go").onclick=()=>enter($("#in").value,$("#ic").value);
 try{const s=JSON.parse(localStorage.getItem(ID));if(s&&s.n&&s.c){
   $("#in").value=s.n;$("#ic").value=s.c;
