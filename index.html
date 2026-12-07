@@ -31,7 +31,7 @@ textarea{min-height:70px}
 .card.today.done{border:2px solid #e0a82e}
 #toast{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);max-width:80%;text-align:center;white-space:pre-line;line-height:1.5;background:var(--ac);color:var(--bg);padding:18px 26px;border-radius:18px;font-size:18px;font-weight:600;box-shadow:0 6px 24px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .3s;z-index:10}
 #toast.show{opacity:1}
-#dlg,#pk{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:20}
+#dlg,#pk,#wl{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:20}
 .dbox{background:var(--card);border-radius:14px;padding:20px;width:80%;max-width:320px;text-align:center}
 .dbtn{padding:8px 22px;border-radius:8px;font:inherit;border:1px solid var(--ln);background:transparent;color:var(--tx)}
 .dyes{background:#c0392b;border-color:#c0392b;color:#fff}
@@ -57,6 +57,7 @@ textarea{min-height:70px}
 <div id="app" hidden><div class="bar"><i id="fill"></i></div><div id="prog"></div><div id="st"></div><div id="list"></div><div style="margin-top:24px;text-align:center"><button class="lnk" id="out">이름 바꾸기</button><span class="d"> · </span><button class="lnk" id="adm">관리자 전환</button></div></div>
 </main>
 <div id="toast" role="status"></div>
+<div id="wl" hidden><div class="dbox" id="wlb"></div></div>
 <div id="pk" hidden><div class="dbox"><div class="d" id="pkt"></div><div id="pke" style="display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin-top:10px"></div></div></div>
 <div id="dlg" hidden><div class="dbox"><div class="t" id="dm"></div><div class="d" id="ds" style="margin-top:6px"></div><div style="margin-top:16px;display:flex;gap:10px;justify-content:center"><button class="dbtn dno" id="dno">취소</button><button class="dbtn dyes" id="dyes">삭제</button></div></div></div>
 <script>
@@ -81,7 +82,7 @@ async function enter(n,c,quiet){
     if(!r.ok){if(quiet&&r.error!=="code"){st("연결 상태를 확인해 주세요.");if(!started){started=true;setInterval(poll,20000)}return}gate(r.error==="code"?"입장 코드가 맞지 않아요.":"잠시 후 다시 시도해 주세요.");return}
     M=r.members;const me=M.find(m=>m.name===name);if(!dirty)S={c:me?me.checks:{},n:me?me.notes:{}};cacheSave();
     try{localStorage.setItem(ID,JSON.stringify({n:name,c:code}))}catch(e){}
-    $("#gate").hidden=true;$("#app").hidden=false;$("#fbtn").hidden=false;render();if(quiet)st("");
+    $("#gate").hidden=true;$("#app").hidden=false;$("#fbtn").hidden=false;render();if(quiet)st("");welcome();
     if(!started){started=true;setInterval(poll,20000)}
   }catch(e){if(quiet){st("연결하지 못했어요. 저장된 내용을 보여 드려요.");if(!started){started=true;setInterval(poll,20000)}}else gate("연결하지 못했어요. 인터넷을 확인해 주세요.")}
 }
@@ -124,6 +125,24 @@ function noteEl(a,b,k){
   lp(p,()=>pick6(a,k));
   const chips=es.map(e=>{const c=h("span",{class:"rxc"+(mine.indexOf(e)>=0?" on":"")},e+" "+o[e].length);lp(c,()=>info("공감한 사람",e+" "+o[e].join(", ")));c.addEventListener("click",()=>{if(c._lp){c._lp=false;return}react(a,k,e)});return c});
   return h("div",{},p,chips.length?h("div",{class:"rx"},...chips):null)}
+let wShown=false;
+function welcome(){
+  if(wShown||!name)return;
+  const key=now.getFullYear()+"-"+(now.getMonth()+1)+"-"+now.getDate();
+  let last="";try{last=localStorage.getItem("tonggok-w")||""}catch(e){}
+  if(last===key)return;
+  wShown=true;try{localStorage.setItem("tonggok-w",key)}catch(e){}
+  const y=today-1;let n=0;
+  if(today>1&&y>=1&&y<=G.length){const yk=String(y);n=M.filter(m=>m.name!==name&&m.notes&&nTxt(m.notes[yk])).length+(nTxt(S.n[yk])?1:0)}
+  $("#wlb").replaceChildren(
+    h("div",{style:"font-size:32px"},"☀️"),
+    h("div",{style:"font-size:19px;font-weight:600;margin-top:6px"},name+" 님,"),
+    h("div",{style:"font-size:17px;margin-top:2px"},"오늘도 좋은 하루 보내세요"),
+    ...(n>0?[h("div",{style:"height:1px;background:var(--ln);margin:16px 0"}),
+      h("div",{class:"d"},"어제 함께 찾은 보물이"),
+      h("div",{style:"font-size:17px;margin-top:2px"},h("span",{style:"font-size:26px;font-weight:600;color:var(--ac)"},n+"건"),"이나 있어요!")]:[]),
+    h("button",{class:"go",style:"margin-top:18px",onclick:()=>{$("#wl").hidden=true;const el=document.querySelector(".card.today");if(el)el.scrollIntoView({block:"center"})}},"확인"));
+  $("#wl").hidden=false}
 let scrolled=false;const popen=new Set();
 function pastBox(k,notes){const d=h("details",{class:"pbox",ontoggle:()=>{d.open?popen.add(k):popen.delete(k)}},h("summary",{},"함께 찾은 보물"),...notes.map(([a,b])=>noteEl(a,b,k)));if(popen.has(k))d.open=true;return d}
 function render(){
@@ -198,11 +217,12 @@ $("#fbs").onclick=async()=>{
   try{const r=await api({action:"feedback",name,text:tx});if(!r.ok)throw 0;$("#fbt").value="";$("#fbm").textContent="보냈어요. 고마워요."}
   catch(e){$("#fbm").textContent="보내지 못했어요. 인터넷을 확인하고 다시 시도해 주세요."}
 };
+$("#wl").onclick=ev=>{if(ev.target.id==="wl")$("#wl").hidden=true};
 $("#pk").onclick=ev=>{if(ev.target.id==="pk")$("#pk").hidden=true};
 $("#go").onclick=()=>enter($("#in").value,$("#ic").value);
 try{const s=JSON.parse(localStorage.getItem(ID));if(s&&s.n&&s.c){
   $("#in").value=s.n;$("#ic").value=s.c;
   let c=null;try{c=JSON.parse(localStorage.getItem(CK))}catch(e){}
-  if(c&&c.n===s.n&&c.S){name=s.n;code=s.c;M=c.M||[];S=c.S;$("#gate").hidden=true;$("#app").hidden=false;$("#fbtn").hidden=false;render();st("최신 내용 확인 중…");enter(s.n,s.c,true)}
+  if(c&&c.n===s.n&&c.S){name=s.n;code=s.c;M=c.M||[];S=c.S;$("#gate").hidden=true;$("#app").hidden=false;$("#fbtn").hidden=false;render();welcome();st("최신 내용 확인 중…");enter(s.n,s.c,true)}
   else enter(s.n,s.c)}}catch(e){}
 </script></body></html>
