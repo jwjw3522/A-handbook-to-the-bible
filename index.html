@@ -223,6 +223,6 @@ $("#go").onclick=()=>enter($("#in").value,$("#ic").value);
 try{const s=JSON.parse(localStorage.getItem(ID));if(s&&s.n&&s.c){
   $("#in").value=s.n;$("#ic").value=s.c;
   let c=null;try{c=JSON.parse(localStorage.getItem(CK))}catch(e){}
-  if(c&&c.n===s.n&&c.S){name=s.n;code=s.c;M=c.M||[];S=c.S;$("#gate").hidden=true;$("#app").hidden=false;$("#fbtn").hidden=false;render();welcome();st("최신 내용 확인 중…");enter(s.n,s.c,true)}
+  if(c&&c.n===s.n&&c.S){name=s.n;code=s.c;M=c.M||[];S=c.S;$("#gate").hidden=true;$("#app").hidden=false;$("#fbtn").hidden=false;render();st("최신 내용 확인 중…");enter(s.n,s.c,true)}
   else enter(s.n,s.c)}}catch(e){}
 </script></body></html>
