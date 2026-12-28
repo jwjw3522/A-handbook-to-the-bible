@@ -31,7 +31,7 @@ textarea{min-height:70px}
 .card.today.done{border:2px solid #e0a82e}
 #toast{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);max-width:80%;text-align:center;white-space:pre-line;line-height:1.5;background:var(--ac);color:var(--bg);padding:18px 26px;border-radius:18px;font-size:18px;font-weight:600;box-shadow:0 6px 24px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .3s;z-index:10}
 #toast.show{opacity:1}
-#dlg,#pk,#wl{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:20}
+#dlg,#pk,#wl,#fn{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:20}
 .dbox{background:var(--card);border-radius:14px;padding:20px;width:80%;max-width:320px;text-align:center}
 .dbtn{padding:8px 22px;border-radius:8px;font:inherit;border:1px solid var(--ln);background:transparent;color:var(--tx)}
 .dyes{background:#c0392b;border-color:#c0392b;color:#fff}
@@ -57,6 +57,7 @@ textarea{min-height:70px}
 <div id="app" hidden><div class="bar"><i id="fill"></i></div><div id="prog"></div><div id="st"></div><div id="list"></div><div style="margin-top:24px;text-align:center"><button class="lnk" id="out">이름 바꾸기</button><span class="d"> · </span><button class="lnk" id="adm">관리자 전환</button></div></div>
 </main>
 <div id="toast" role="status"></div>
+<div id="fn" hidden><div class="dbox" style="max-height:85vh;overflow:auto"><div style="font-size:32px">🌳</div><div style="margin-top:8px;font-size:16px;line-height:1.6">여호와의 법을 좋아하며 밤낮으로 그분의 법을 낮은 소리로 읽는 사람. 그는 물길들 곁에 심긴 나무, 제철에 열매를 내고 잎이 시들지 않는 나무와 같으니, 하는 일마다 성공할 것입니다</div><div class="d" style="margin-top:6px">- 시편 1:2,3</div><div style="height:1px;background:var(--ln);margin:16px 0"></div><div style="font-size:19px;font-weight:600">28일간 행복했습니다</div><div style="margin-top:6px;line-height:1.6">매일 같은 내용을 함께 읽으며 서로 다른 보물을 나누고 완성된 해설의 꽃다발을 보며 하루의 완성을 만들 수 있었습니다</div><button class="go" style="margin-top:18px" id="fnok">확인</button></div></div>
 <div id="wl" hidden><div class="dbox" id="wlb"></div></div>
 <div id="pk" hidden><div class="dbox"><div class="d" id="pkt"></div><div id="pke" style="display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin-top:10px"></div></div></div>
 <div id="dlg" hidden><div class="dbox"><div class="t" id="dm"></div><div class="d" id="ds" style="margin-top:6px"></div><div style="margin-top:16px;display:flex;gap:10px;justify-content:center"><button class="dbtn dno" id="dno">취소</button><button class="dbtn dyes" id="dyes">삭제</button></div></div></div>
@@ -125,6 +126,7 @@ function noteEl(a,b,k){
   lp(p,()=>pick6(a,k));
   const chips=es.map(e=>{const c=h("span",{class:"rxc"+(mine.indexOf(e)>=0?" on":"")},e+" "+o[e].length);lp(c,()=>info("공감한 사람",e+" "+o[e].join(", ")));c.addEventListener("click",()=>{if(c._lp){c._lp=false;return}react(a,k,e)});return c});
   return h("div",{},p,chips.length?h("div",{class:"rx"},...chips):null)}
+function finale(){$("#fn").hidden=false}
 let wShown=false;
 function welcome(){
   if(wShown||!name)return;
@@ -137,7 +139,7 @@ function welcome(){
   $("#wlb").replaceChildren(
     h("div",{style:"font-size:32px"},"☀️"),
     h("div",{style:"font-size:19px;font-weight:600;margin-top:6px"},name+" 님,"),
-    h("div",{style:"font-size:17px;margin-top:2px"},"오늘도 좋은 하루 보내세요"),
+    ...(today===G.length?[h("div",{style:"font-size:17px;margin-top:2px"},"벌써 28일이 지나 마지막 날이에요!"),h("div",{style:"font-size:17px;margin-top:2px"},"마지막 내용 함께 읽어요!")]:[h("div",{style:"font-size:17px;margin-top:2px"},"오늘도 좋은 하루 보내세요")]),
     ...(n>0?[h("div",{style:"height:1px;background:var(--ln);margin:16px 0"}),
       h("div",{class:"d"},"어제 함께 찾은 보물이"),
       h("div",{style:"font-size:17px;margin-top:2px"},h("span",{style:"font-size:26px;font-weight:600;color:var(--ac)"},n+"건"),"이나 있어요!")]:[]),
@@ -166,7 +168,7 @@ function render(){
     det.append(ta);
     const card=h("div",{class:"card"+(S.c[k]?" done":"")+(today===n?" today":"")});
     if(today===n)card.append(h("span",{class:"star","aria-hidden":"true"},"⭐"));
-    const btn=h("button",{class:"chk","aria-label":"읽음 표시",onclick:()=>{if(S.c[k])delete S.c[k];else{S.c[k]=Date.now();toast(pick())}queue();render()}},S.c[k]?"✓":"");
+    const btn=h("button",{class:"chk","aria-label":"읽음 표시",onclick:()=>{if(S.c[k])delete S.c[k];else{S.c[k]=Date.now();if(n===G.length)finale();else toast(pick())}queue();render()}},S.c[k]?"✓":"");
     card.append(h("div",{class:"row"},h("div",{},h("div",{class:"d"},"12/"+n+" · "+n+"일차"+(today===n?" · 오늘":"")),h("div",{class:"t"},t)),btn),
       ...(who.length?[h("div",{class:"who"},"✓ "+who.join(", "))]:[]),
       det,...(today>0&&n<today&&notes.length?[pastBox(k,notes)]:notes.map(([a,b])=>noteEl(a,b,k))));
@@ -217,6 +219,7 @@ $("#fbs").onclick=async()=>{
   try{const r=await api({action:"feedback",name,text:tx});if(!r.ok)throw 0;$("#fbt").value="";$("#fbm").textContent="보냈어요. 고마워요."}
   catch(e){$("#fbm").textContent="보내지 못했어요. 인터넷을 확인하고 다시 시도해 주세요."}
 };
+$("#fn").onclick=ev=>{if(ev.target.id==="fn"||ev.target.id==="fnok")$("#fn").hidden=true};
 $("#wl").onclick=ev=>{if(ev.target.id==="wl")$("#wl").hidden=true};
 $("#pk").onclick=ev=>{if(ev.target.id==="pk")$("#pk").hidden=true};
 $("#go").onclick=()=>enter($("#in").value,$("#ic").value);
