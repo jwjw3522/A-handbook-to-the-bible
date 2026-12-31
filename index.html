@@ -44,17 +44,20 @@ textarea{min-height:70px}
 .em.on{background:var(--ok)}
 .pbox{border:1px solid var(--ln);border-radius:10px;padding:10px 14px;background:var(--bg)}
 .pbox summary{font-weight:600}
+.tabs{display:flex;gap:8px;overflow-x:auto;margin:0 0 12px;padding-bottom:2px}
+.tb{flex:none;padding:7px 16px;border-radius:18px;border:1px solid var(--ln);background:transparent;color:var(--tx);font:inherit;font-size:15px}
+.tb.on{background:var(--ac);border-color:var(--ac);color:var(--bg);font-weight:600}
 .lnk{background:none;border:0;padding:0;color:var(--ac);font:inherit;font-size:14px;text-decoration:underline}
 .go{margin-top:10px;padding:8px 18px;border:0;border-radius:8px;background:var(--ac);color:var(--bg);font:inherit}
 </style></head><body><main>
 <div class="top"><h1>하느님의 말씀은 진리입니다</h1><div class="tr"><button class="man" id="man">메뉴얼</button><button class="man" id="fbtn" hidden>문의사항</button></div></div><div class="sub">에스겔-요엘 · 12월 1일 시작</div>
-<div class="card" id="manual" hidden><div class="t">사용 메뉴얼</div><ol><li>오늘 읽을 날짜에는 ‘오늘’표시가 있습니다</li><li>맨 위의 ‘오늘 읽을 내용’에서 오늘 카드를 바로 볼 수 있으며, 오늘 카드에는 ⭐와 금색 테두리가 있습니다</li><li>읽은 후 카드 오른쪽의 네모 버튼을 눌러 체크표시를 합니다</li><li>다시 누르면 체크가 풀립니다. 카드의 ✓ 줄에서 함께 읽은 사람들을 볼 수 있습니다</li><li>📖 보물상자를 눌러 유익한 점을 작성합니다 내용은 자동 저장이 됩니다</li><li>다른 사람이 쓴 글은 카드 아래에서 볼 수 있습니다. 지난 날짜는 ‘함께 찾은 보물’을 눌러 확인하며, 가장 최근 글이 맨 위에 있습니다</li><li>다른 사람의 글을 꾹 누르면 이모티콘 6개가 나타나고, 하나를 눌러 공감합니다. 여러 개를 남길 수도 있습니다</li><li>이미 달린 공감을 가볍게 누르면 나도 같은 공감을 하고, 내가 누른 공감을 다시 누르면 취소됩니다. 공감 이모티콘을 꾹 누르면 누가 공감했는지 볼 수 있습니다</li><li>오른쪽 위 ‘문의사항’에 아쉬운 점이나 개선할 점을 자유롭게 적어 보낼 수 있으며, 관리자만 볼 수 있습니다</li></ol></div>
+<div class="card" id="manual" hidden><div class="t">사용 메뉴얼</div><ol><li>위쪽 탭에서 읽을 책을 고릅니다</li><li>오늘 읽을 날짜에는 ‘오늘’표시가 있습니다</li><li>맨 위의 ‘오늘 읽을 내용’에서 오늘 카드를 바로 볼 수 있으며, 오늘 카드에는 ⭐와 금색 테두리가 있습니다</li><li>읽은 후 카드 오른쪽의 네모 버튼을 눌러 체크표시를 합니다</li><li>다시 누르면 체크가 풀립니다. 카드의 ✓ 줄에서 함께 읽은 사람들을 볼 수 있습니다</li><li>📖 보물상자를 눌러 유익한 점을 작성합니다 내용은 자동 저장이 됩니다</li><li>다른 사람이 쓴 글은 카드 아래에서 볼 수 있습니다. 지난 날짜는 ‘함께 찾은 보물’을 눌러 확인하며, 가장 최근 글이 맨 위에 있습니다</li><li>다른 사람의 글을 꾹 누르면 이모티콘 6개가 나타나고, 하나를 눌러 공감합니다. 여러 개를 남길 수도 있습니다</li><li>이미 달린 공감을 가볍게 누르면 나도 같은 공감을 하고, 내가 누른 공감을 다시 누르면 취소됩니다. 공감 이모티콘을 꾹 누르면 누가 공감했는지 볼 수 있습니다</li><li>오른쪽 위 ‘문의사항’에 아쉬운 점이나 개선할 점을 자유롭게 적어 보낼 수 있으며, 관리자만 볼 수 있습니다</li></ol></div>
 <div class="card" id="fb" hidden><div class="t">문의사항</div><div class="d" style="margin-top:4px">아쉬운 점이나 개선할 점을 자유롭게 적어 주세요. 관리자만 볼 수 있고, 이름과 함께 전달돼요.</div><textarea id="fbt" maxlength="1000" placeholder="내용을 적어 주세요"></textarea><button class="go" id="fbs">보내기</button> <span class="d" id="fbm"></span></div>
 <div id="gate"><div class="card"><div class="t">이름과 입장 코드를 적어 주세요</div>
 <input id="in" placeholder="이름" maxlength="20" autocomplete="off"><input id="ic" placeholder="입장 코드" autocomplete="off">
 <button class="go" id="go">입장</button><div id="gmsg"></div></div></div>
 <div id="adminv" hidden></div>
-<div id="app" hidden><div class="bar"><i id="fill"></i></div><div id="prog"></div><div id="st"></div><div id="list"></div><div style="margin-top:24px;text-align:center"><button class="lnk" id="out">이름 바꾸기</button><span class="d"> · </span><button class="lnk" id="adm">관리자 전환</button></div></div>
+<div id="app" hidden><div id="tabs" class="tabs"></div><div class="bar"><i id="fill"></i></div><div id="prog"></div><div id="st"></div><div id="list"></div><div style="margin-top:24px;text-align:center"><button class="lnk" id="out">이름 바꾸기</button><span class="d"> · </span><button class="lnk" id="adm">관리자 전환</button></div></div>
 </main>
 <div id="toast" role="status"></div>
 <div id="fn" hidden><div class="dbox" style="max-height:85vh;overflow:auto"><div style="font-size:32px">🌳</div><div style="margin-top:8px;font-size:16px;line-height:1.6">여호와의 법을 좋아하며 밤낮으로 그분의 법을 낮은 소리로 읽는 사람. 그는 물길들 곁에 심긴 나무, 제철에 열매를 내고 잎이 시들지 않는 나무와 같으니, 하는 일마다 성공할 것입니다</div><div class="d" style="margin-top:6px">- 시편 1:2,3</div><div style="height:1px;background:var(--ln);margin:16px 0"></div><div style="font-size:19px;font-weight:600">28일간 행복했습니다</div><div style="margin-top:6px;line-height:1.6">매일 같은 내용을 함께 읽으며 서로 다른 보물을 나누고 완성된 해설의 꽃다발을 보며 하루의 완성을 만들 수 있었습니다</div><button class="go" style="margin-top:18px" id="fnok">확인</button></div></div>
@@ -71,6 +74,13 @@ const ID="tonggok-id",$=s=>document.querySelector(s);
 const h=(t,p={},...k)=>{const e=document.createElement(t);for(const[a,v]of Object.entries(p)){if(a.startsWith("on"))e[a]=v;else if(a==="class")e.className=v;else e.setAttribute(a,v)}for(const c of k.flat())if(c!=null)e.append(c);return e};
 let name="",code="",M=[],S={c:{},n:{}},open=new Set(),drafts={},pending=false,timer=null,started=false;
 const now=new Date(),today=now.getFullYear()===2026&&now.getMonth()===11?now.getDate():0;
+const AM=[["아모스","이 책이 중요한 이유"],["","아모스서 소개"],["","이 책의 내용"],["","30-가"],["","아모스서에서 얻을 수 있는 유익"]];
+const BOOKS=[{id:"ek",tab:"에스겔-요엘",pre:"",start:new Date(2026,11,1),items:G},{id:"am",tab:"아모스",pre:"am",start:new Date(2027,0,1),items:AM}];
+function dayRaw(b,d){const s0=new Date(b.start.getFullYear(),b.start.getMonth(),b.start.getDate()),t=new Date(d.getFullYear(),d.getMonth(),d.getDate());return Math.round((t-s0)/86400000)+1}
+const dayOf=(b,d)=>{const r=dayRaw(b,d||now);return r>=1&&r<=b.items.length?r:0};
+const dateOf=(b,n)=>{const d=new Date(b.start.getFullYear(),b.start.getMonth(),b.start.getDate()+n-1);return (d.getMonth()+1)+"/"+d.getDate()};
+const cntB=(o,b)=>Object.keys(o||{}).filter(x=>b.pre?(x.indexOf(b.pre)===0&&/^\d+$/.test(x.slice(b.pre.length))):/^\d+$/.test(x)).length;
+let tab=(()=>{const i=BOOKS.findIndex(b=>dayOf(b)>0);if(i>=0)return i;let j=-1;BOOKS.forEach((b,x)=>{if(dayRaw(b,now)>=1)j=x});return j>=0?j:0})();
 const st=t=>{$("#st").textContent=t};
 const api=d=>fetch(URL_,{method:"POST",body:JSON.stringify(Object.assign({code},d))}).then(r=>r.json());
 function gate(m){$("#fbtn").hidden=true;$("#fb").hidden=true;$("#app").hidden=true;$("#gate").hidden=false;$("#gmsg").textContent=m||""}
@@ -134,12 +144,13 @@ function welcome(){
   let last="";try{last=localStorage.getItem("tonggok-w")||""}catch(e){}
   if(last===key)return;
   wShown=true;try{localStorage.setItem("tonggok-w",key)}catch(e){}
-  const y=today-1;let n=0;
-  if(today>1&&y>=1&&y<=G.length){const yk=String(y);n=M.filter(m=>m.name!==name&&m.notes&&nTxt(m.notes[yk])).length+(nTxt(S.n[yk])?1:0)}
+  const yd=new Date(now.getFullYear(),now.getMonth(),now.getDate()-1);let n=0;
+  BOOKS.forEach(bk=>{const y=dayOf(bk,yd);if(y){const yk=bk.pre+y;n+=M.filter(m=>m.name!==name&&m.notes&&nTxt(m.notes[yk])).length+(nTxt(S.n[yk])?1:0)}});
+  const lastDay=dayOf(BOOKS[0])===BOOKS[0].items.length;
   $("#wlb").replaceChildren(
     h("div",{style:"font-size:32px"},"☀️"),
     h("div",{style:"font-size:19px;font-weight:600;margin-top:6px"},name+" 님,"),
-    ...(today===G.length?[h("div",{style:"font-size:17px;margin-top:2px"},"벌써 28일이 지나 마지막 날이에요!"),h("div",{style:"font-size:17px;margin-top:2px"},"마지막 내용 함께 읽어요!")]:[h("div",{style:"font-size:17px;margin-top:2px"},"오늘도 좋은 하루 보내세요")]),
+    ...(lastDay?[h("div",{style:"font-size:17px;margin-top:2px"},"벌써 28일이 지나 마지막 날이에요!"),h("div",{style:"font-size:17px;margin-top:2px"},"마지막 내용 함께 읽어요!")]:[h("div",{style:"font-size:17px;margin-top:2px"},"오늘도 좋은 하루 보내세요")]),
     ...(n>0?[h("div",{style:"height:1px;background:var(--ln);margin:16px 0"}),
       h("div",{class:"d"},"어제 함께 찾은 보물이"),
       h("div",{style:"font-size:17px;margin-top:2px"},h("span",{style:"font-size:26px;font-weight:600;color:var(--ac)"},n+"건"),"이나 있어요!")]:[]),
@@ -150,11 +161,14 @@ function pastBox(k,notes){const d=h("details",{class:"pbox",ontoggle:()=>{d.open
 function render(){
   if(document.activeElement&&document.activeElement.tagName==="TEXTAREA"){pending=true;return}
   pending=false;
-  const n0=cnt(S.c);
-  $("#fill").style.width=(n0/G.length*100)+"%";$("#prog").textContent=name+" · 내 진행 "+n0+" / "+G.length+"일";
+  const bk=BOOKS[tab],L=bk.items.length,td=dayOf(bk),raw=dayRaw(bk,now);
+  $("#tabs").replaceChildren(...BOOKS.map((x,i)=>h("button",{class:"tb"+(i===tab?" on":""),onclick:()=>{tab=i;render()}},x.tab)));
+  $(".sub").textContent=bk.tab+" · "+dateOf(bk,1).replace("/","월 ")+"일 시작";
+  const n0=cntB(S.c,bk);
+  $("#fill").style.width=(n0/L*100)+"%";$("#prog").textContent=name+" · 내 진행 "+n0+" / "+L+"일";
   const list=$("#list");list.replaceChildren();
   const mk=(t,i)=>{
-    const n=i+1,k=String(n);
+    const n=i+1,k=bk.pre+n;
     const wl=M.filter(m=>m.name!==name&&m.checks&&m.checks[k]).map(m=>[m.name,Number(m.checks[k])||0]);if(S.c[k])wl.push([name,Number(S.c[k])||0]);
     const who=wl.sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
     const notes=[];if(nTxt(S.n[k]))notes.push([name,nTxt(S.n[k]),nTime(S.n[k])]);
@@ -165,20 +179,20 @@ function render(){
     const ta=h("textarea",{placeholder:"얻은 유익을 적어 보세요",oninput:()=>{drafts[k]=ta.value;const v=ta.value.trim();if(v)S.n[k]={x:ta.value,t:Date.now()};else delete S.n[k];queue()},onblur:()=>setTimeout(()=>{if(pending)render()},300)});
     ta.value=drafts[k]!==undefined?drafts[k]:nTxt(S.n[k]);
     det.append(ta);
-    const card=h("div",{class:"card"+(S.c[k]?" done":"")+(today===n?" today":"")});
-    if(today===n)card.append(h("span",{class:"star","aria-hidden":"true"},"⭐"));
-    const btn=h("button",{class:"chk","aria-label":"읽음 표시",onclick:()=>{if(S.c[k])delete S.c[k];else{S.c[k]=Date.now();if(n===G.length)finale();else toast(pick())}queue();render()}},S.c[k]?"✓":"");
-    card.append(h("div",{class:"row"},h("div",{},h("div",{class:"d"},"12/"+n+" · "+n+"일차"+(today===n?" · 오늘":"")),h("div",{class:"t"},t)),btn),
+    const card=h("div",{class:"card"+(S.c[k]?" done":"")+(td===n?" today":"")});
+    if(td===n)card.append(h("span",{class:"star","aria-hidden":"true"},"⭐"));
+    const btn=h("button",{class:"chk","aria-label":"읽음 표시",onclick:()=>{if(S.c[k])delete S.c[k];else{S.c[k]=Date.now();if(bk.id==="ek"&&n===L)finale();else toast(pick())}queue();render()}},S.c[k]?"✓":"");
+    card.append(h("div",{class:"row"},h("div",{},h("div",{class:"d"},dateOf(bk,n)+" · "+n+"일차"+(td===n?" · 오늘":"")),h("div",{class:"t"},t)),btn),
       ...(who.length?[h("div",{class:"who"},"✓ "+who.join(", "))]:[]),
-      det,...(today>0&&n<today&&notes.length?[pastBox(k,notes)]:notes.map(([a,b])=>noteEl(a,b,k))));
+      det,...(raw>0&&n<raw&&notes.length?[pastBox(k,notes)]:notes.map(([a,b])=>noteEl(a,b,k))));
     return card;
   };
-  if(today>=1&&today<=G.length)list.append(h("div",{style:"font-size:14px;font-weight:600;color:var(--ac);margin:0 0 18px 2px"},"오늘 읽을 내용"),mk(G[today-1][1],today-1),h("div",{class:"d",style:"text-align:center;margin:14px 0 2px"},"아래는 전체 목록"));
-  G.forEach(([g,t],i)=>{if(g)list.append(h("h2",{},g));list.append(mk(t,i))});
+  if(td>=1)list.append(h("div",{style:"font-size:14px;font-weight:600;color:var(--ac);margin:0 0 18px 2px"},"오늘 읽을 내용"),mk(bk.items[td-1][1],td-1),h("div",{class:"d",style:"text-align:center;margin:14px 0 2px"},"아래는 전체 목록"));
+  bk.items.forEach(([g,t],i)=>{if(g)list.append(h("h2",{},g));list.append(mk(t,i))});
 }
 let ADM="";
 const fmt=x=>{try{return new Date(x).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){return ""}};
-const aopen=new Set(today>0&&today<=G.length?[String(today)]:[]);let peopleOpen=false;
+const aopen=new Set(BOOKS.filter(b=>dayOf(b)>0).map(b=>b.pre+dayOf(b)));let peopleOpen=false;
 function ask(msg,sub,fn){$("#dyes").hidden=false;$("#dno").textContent="취소";$("#ds").style.whiteSpace="";$("#dm").textContent=msg;$("#ds").textContent=sub;$("#dlg").hidden=false;$("#dyes").onclick=()=>{$("#dlg").hidden=true;fn()};$("#dno").onclick=()=>{$("#dlg").hidden=true}}
 function closeAdmin(){ADM="";$("#adminv").hidden=true;$("#app").hidden=false;$("#fbtn").hidden=false;render()}
 async function admin(extra){
@@ -193,16 +207,19 @@ function showAdmin(r){
   v.append(h("h2",{},"관리자 공간"),h("button",{class:"lnk",onclick:()=>admin()},"새로고침")," ",h("button",{class:"lnk",onclick:closeAdmin},"닫기"));
   const pd=h("details",{class:"pbox",style:"margin-bottom:12px",ontoggle:()=>{peopleOpen=pd.open}},h("summary",{},"참여자 ("+names.length+"명"+(r.loading?" · 불러오는 중…":"")+")"),
     ...names.map(n=>{const m=r.members.find(x=>x.name===n)||{checks:{},notes:{}},x=vis[n];
-      return h("div",{class:"card",style:"margin-top:8px"},h("div",{class:"t"},n),h("div",{class:"d"},"체크 "+cnt(m.checks)+"/"+G.length+" · 글 "+Object.keys(m.notes).length+"개"+(x?" · 입장 "+x.count+"회 · 최근 "+fmt(x.last):"")))}));
+      return h("div",{class:"card",style:"margin-top:8px"},h("div",{class:"t"},n),h("div",{class:"d"},BOOKS.map(b=>b.tab+" "+cntB(m.checks,b)+"/"+b.items.length).join(" · ")+" · 글 "+Object.keys(m.notes).length+"개"+(x?" · 입장 "+x.count+"회 · 최근 "+fmt(x.last):"")))}));
   if(peopleOpen)pd.open=true;v.append(pd);
-  v.append(h("h2",{},"보물상자 글 (날짜별)"));
-  G.forEach(([g,t],i)=>{const k=String(i+1);
-    const ns=r.members.filter(m=>m.notes&&nTxt(m.notes[k])).sort((a,b)=>nTime(b.notes[k])-nTime(a.notes[k]));
-    const d=h("details",{class:"pbox",style:"margin-bottom:8px"+(today===+k?";border:2px solid #e0a82e":""),ontoggle:()=>{d.open?aopen.add(k):aopen.delete(k)}},
-      h("summary",{},"12/"+k+" · "+k+"일차"+(today===+k?" · 오늘":"")+" · "+t+" ("+ns.length+")"),
-      ...(ns.length?ns.map(m=>h("div",{style:"margin-top:8px"},h("p",{class:"note"},h("b",{},m.name+": "),nTxt(m.notes[k])),h("button",{class:"lnk",onclick:()=>ask("정말 삭제하겠습니까?",m.name+" 님의 "+k+"일차 글",()=>admin({action:"delnote",name:m.name,day:k}))},"삭제"))):[h("p",{class:"d"},"작성된 글이 없어요.")]));
-    if(aopen.has(k))d.open=true;
-    v.append(d)});
+  BOOKS.forEach(bk=>{
+    v.append(h("h2",{},"보물상자 글 · "+bk.tab));
+    const td=dayOf(bk);
+    bk.items.forEach(([g,t],i)=>{const n=i+1,k=bk.pre+n;
+      const ns=r.members.filter(m=>m.notes&&nTxt(m.notes[k])).sort((a,b)=>nTime(b.notes[k])-nTime(a.notes[k]));
+      const d=h("details",{class:"pbox",style:"margin-bottom:8px"+(td===n?";border:2px solid #e0a82e":""),ontoggle:()=>{d.open?aopen.add(k):aopen.delete(k)}},
+        h("summary",{},dateOf(bk,n)+" · "+n+"일차"+(td===n?" · 오늘":"")+" · "+t+" ("+ns.length+")"),
+        ...(ns.length?ns.map(m=>h("div",{style:"margin-top:8px"},h("p",{class:"note"},h("b",{},m.name+": "),nTxt(m.notes[k])),h("button",{class:"lnk",onclick:()=>ask("정말 삭제하겠습니까?",m.name+" 님의 "+n+"일차 글",()=>admin({action:"delnote",name:m.name,day:k}))},"삭제"))):[h("p",{class:"d"},"작성된 글이 없어요.")]));
+      if(aopen.has(k))d.open=true;
+      v.append(d)});
+  });
   v.append(h("h2",{},"문의사항"));
   const fb=r.feedback||[];
   if(r.loading)v.append(h("p",{class:"d"},"불러오는 중…"));else if(!fb.length)v.append(h("p",{class:"d"},"아직 문의사항이 없어요."));
