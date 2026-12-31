@@ -78,8 +78,14 @@ const ID="tonggok-id",$=s=>document.querySelector(s);
 const h=(t,p={},...k)=>{const e=document.createElement(t);for(const[a,v]of Object.entries(p)){if(a.startsWith("on"))e[a]=v;else if(a==="class")e.className=v;else e.setAttribute(a,v)}for(const c of k.flat())if(c!=null)e.append(c);return e};
 let name="",code="",M=[],S={c:{},n:{}},open=new Set(),drafts={},pending=false,timer=null,started=false;
 const now=new Date(),today=now.getFullYear()===2026&&now.getMonth()===11?now.getDate():0;
-const AM=[["아모스","이 책이 중요한 이유"],["","아모스서 소개"],["","이 책의 내용"],["","30-가"],["","아모스서에서 얻을 수 있는 유익"]];
-const BOOKS=[{id:"ek",tab:"에스겔-요엘",col:"#2f9e86",pre:"",start:new Date(2026,11,1),items:G},{id:"am",tab:"아모스",col:"#d99a2b",pre:"am",start:new Date(2027,0,1),items:AM}];
+const AM=[["아모스","이 책이 중요한 이유"],["","아모스서 소개"],["","이 책의 내용"],["","30-가 이스라엘, 유다, 주변 민족들"],["","아모스서에서 얻을 수 있는 유익"]];
+const OB=[["오바댜","이 책이 중요한 이유"],["","오바댜서 소개"],["","31-가 에돔에 대한 예언과 질책"],["","이 책의 내용"],["","31-나 오바댜서의 주요 장소 지도"],["","오바댜서에서 얻을 수 있는 유익"]];
+const YN=[["요나","이 책이 중요한 이유"],["","요나서 소개"],["","이 책의 내용"],["","32-가 요나서의 주요 장소 지도"],["","요나서에서 얻을 수 있는 유익"]];
+const MG=[["미가","이 책이 중요한 이유"],["","미가서 소개"],["","33-가 미가가 예언자로 봉사한 기간"],["","이 책의 내용"],["","33-나 성경의 다른 책들과 관련된 내용"],["","미가서에서 얻을 수 있는 유익"]];
+const BOOKS=[{id:"ek",tab:"에스겔-요엘",col:"#2f9e86",pre:"",start:new Date(2026,11,1),items:G},{id:"am",tab:"아모스",col:"#d99a2b",pre:"am",start:new Date(2027,0,1),items:AM},
+{id:"ob",tab:"오바댜",col:"#5b7fd6",pre:"ob",start:new Date(2027,0,6),items:OB},
+{id:"yn",tab:"요나",col:"#8e6fd1",pre:"yn",start:new Date(2027,0,12),items:YN},
+{id:"mg",tab:"미가",col:"#d9667a",pre:"mg",start:new Date(2027,0,17),items:MG}];
 function dayRaw(b,d){const s0=new Date(b.start.getFullYear(),b.start.getMonth(),b.start.getDate()),t=new Date(d.getFullYear(),d.getMonth(),d.getDate());return Math.round((t-s0)/86400000)+1}
 const dayOf=(b,d)=>{const r=dayRaw(b,d||now);return r>=1&&r<=b.items.length?r:0};
 const dateOf=(b,n)=>{const d=new Date(b.start.getFullYear(),b.start.getMonth(),b.start.getDate()+n-1);return (d.getMonth()+1)+"/"+d.getDate()};
