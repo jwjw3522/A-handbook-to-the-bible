@@ -3,8 +3,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>하느님의 말씀은 진리입니다</title>
 <style>
-:root{--bg:#f7f5ef;--card:#fff;--tx:#23262b;--mu:#6b7078;--ac:#2f6f5e;--ln:#e4e0d5;--ok:#e3f1ec;color-scheme:light dark}
-@media (prefers-color-scheme:dark){:root{--bg:#15181b;--card:#1e2226;--tx:#e8e8e6;--mu:#9aa0a8;--ac:#6fc2a8;--ln:#2e343a;--ok:#1f3a33}}
+:root{--tabbg:#ece8dd;--bg:#f7f5ef;--card:#fff;--tx:#23262b;--mu:#6b7078;--ac:#2f6f5e;--ln:#e4e0d5;--ok:#e3f1ec;color-scheme:light dark}
+@media (prefers-color-scheme:dark){.gap{background:#1f2f40;color:#cfe0f3}:root{--tabbg:#272d33;--bg:#15181b;--card:#1e2226;--tx:#e8e8e6;--mu:#9aa0a8;--ac:#6fc2a8;--ln:#2e343a;--ok:#1f3a33}}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
 main{max-width:640px;margin:0 auto;padding:20px 16px 48px}
@@ -27,7 +27,7 @@ textarea{min-height:70px}
 .man{flex:none;padding:6px 12px;border:1px solid var(--ac);border-radius:8px;background:transparent;color:var(--ac);font:inherit;font-size:14px}
 #manual ol{margin:8px 0 0;padding-left:20px}#manual li{margin:6px 0}
 .card{position:relative}
-.star{position:absolute;left:12px;top:-13px;font-size:20px;line-height:1;background:var(--bg);border-radius:50%;padding:1px}
+.star{position:absolute;left:12px;top:-13px;font-size:20px;line-height:1;background:var(--card);border-radius:50%;padding:1px}
 .card.today.done{border:2px solid #e0a82e}
 #toast{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);max-width:80%;text-align:center;white-space:pre-line;line-height:1.5;background:var(--ac);color:var(--bg);padding:18px 26px;border-radius:18px;font-size:18px;font-weight:600;box-shadow:0 6px 24px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .3s;z-index:10}
 #toast.show{opacity:1}
@@ -44,9 +44,13 @@ textarea{min-height:70px}
 .em.on{background:var(--ok)}
 .pbox{border:1px solid var(--ln);border-radius:10px;padding:10px 14px;background:var(--bg)}
 .pbox summary{font-weight:600}
-.tabs{display:flex;gap:8px;overflow-x:auto;margin:0 0 12px;padding-bottom:2px}
-.tb{flex:none;padding:7px 16px;border-radius:18px;border:1px solid var(--ln);background:transparent;color:var(--tx);font:inherit;font-size:15px}
-.tb.on{background:var(--ac);border-color:var(--ac);color:var(--bg);font-weight:600}
+.tabs{display:flex;align-items:flex-end;gap:4px;padding:0 6px 1px;margin-bottom:-1px;overflow-x:auto;position:relative;z-index:1}
+.tb{flex:none;position:relative;padding:9px 16px 8px;margin-top:6px;border-radius:12px 12px 0 0;border:1px solid var(--ln);border-bottom:none;background:var(--tabbg);color:var(--mu);font:inherit;font-size:15px}
+.tb.on{margin-top:0;margin-bottom:-1px;padding-top:12px;background:var(--card);color:var(--tx);font-weight:600;border-color:var(--ac)}
+.tb i{position:absolute;left:10px;right:10px;top:0;height:4px;border-radius:0 0 4px 4px}
+.tb.on i{height:5px}
+.pg{background:var(--card);border:1px solid var(--ln);border-radius:0 14px 14px 14px;padding:14px 12px 16px;position:relative}
+.gap{background:#eaf2fb;color:#23405f;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.6;margin-bottom:12px}
 .lnk{background:none;border:0;padding:0;color:var(--ac);font:inherit;font-size:14px;text-decoration:underline}
 .go{margin-top:10px;padding:8px 18px;border:0;border-radius:8px;background:var(--ac);color:var(--bg);font:inherit}
 </style></head><body><main>
@@ -57,7 +61,7 @@ textarea{min-height:70px}
 <input id="in" placeholder="이름" maxlength="20" autocomplete="off"><input id="ic" placeholder="입장 코드" autocomplete="off">
 <button class="go" id="go">입장</button><div id="gmsg"></div></div></div>
 <div id="adminv" hidden></div>
-<div id="app" hidden><div id="tabs" class="tabs"></div><div class="bar"><i id="fill"></i></div><div id="prog"></div><div id="st"></div><div id="list"></div><div style="margin-top:24px;text-align:center"><button class="lnk" id="out">이름 바꾸기</button><span class="d"> · </span><button class="lnk" id="adm">관리자 전환</button></div></div>
+<div id="app" hidden><div id="tabs" class="tabs"></div><div class="pg"><div id="gap" class="gap" hidden></div><div class="bar"><i id="fill"></i></div><div id="prog"></div><div id="st"></div><div id="list"></div></div><div style="margin-top:24px;text-align:center"><button class="lnk" id="out">이름 바꾸기</button><span class="d"> · </span><button class="lnk" id="adm">관리자 전환</button></div></div>
 </main>
 <div id="toast" role="status"></div>
 <div id="fn" hidden><div class="dbox" style="max-height:85vh;overflow:auto"><div style="font-size:32px">🌳</div><div style="margin-top:8px;font-size:16px;line-height:1.6">여호와의 법을 좋아하며 밤낮으로 그분의 법을 낮은 소리로 읽는 사람. 그는 물길들 곁에 심긴 나무, 제철에 열매를 내고 잎이 시들지 않는 나무와 같으니, 하는 일마다 성공할 것입니다</div><div class="d" style="margin-top:6px">- 시편 1:2,3</div><div style="height:1px;background:var(--ln);margin:16px 0"></div><div style="font-size:19px;font-weight:600">28일간 행복했습니다</div><div style="margin-top:6px;line-height:1.6">매일 같은 내용을 함께 읽으며 서로 다른 보물을 나누고 완성된 해설의 꽃다발을 보며 하루의 완성을 만들 수 있었습니다</div><button class="go" style="margin-top:18px" id="fnok">확인</button></div></div>
@@ -75,12 +79,12 @@ const h=(t,p={},...k)=>{const e=document.createElement(t);for(const[a,v]of Objec
 let name="",code="",M=[],S={c:{},n:{}},open=new Set(),drafts={},pending=false,timer=null,started=false;
 const now=new Date(),today=now.getFullYear()===2026&&now.getMonth()===11?now.getDate():0;
 const AM=[["아모스","이 책이 중요한 이유"],["","아모스서 소개"],["","이 책의 내용"],["","30-가"],["","아모스서에서 얻을 수 있는 유익"]];
-const BOOKS=[{id:"ek",tab:"에스겔-요엘",pre:"",start:new Date(2026,11,1),items:G},{id:"am",tab:"아모스",pre:"am",start:new Date(2027,0,1),items:AM}];
+const BOOKS=[{id:"ek",tab:"에스겔-요엘",col:"#2f9e86",pre:"",start:new Date(2026,11,1),items:G},{id:"am",tab:"아모스",col:"#d99a2b",pre:"am",start:new Date(2027,0,1),items:AM}];
 function dayRaw(b,d){const s0=new Date(b.start.getFullYear(),b.start.getMonth(),b.start.getDate()),t=new Date(d.getFullYear(),d.getMonth(),d.getDate());return Math.round((t-s0)/86400000)+1}
 const dayOf=(b,d)=>{const r=dayRaw(b,d||now);return r>=1&&r<=b.items.length?r:0};
 const dateOf=(b,n)=>{const d=new Date(b.start.getFullYear(),b.start.getMonth(),b.start.getDate()+n-1);return (d.getMonth()+1)+"/"+d.getDate()};
 const cntB=(o,b)=>Object.keys(o||{}).filter(x=>b.pre?(x.indexOf(b.pre)===0&&/^\d+$/.test(x.slice(b.pre.length))):/^\d+$/.test(x)).length;
-let tab=(()=>{const i=BOOKS.findIndex(b=>dayOf(b)>0);if(i>=0)return i;let j=-1;BOOKS.forEach((b,x)=>{if(dayRaw(b,now)>=1)j=x});return j>=0?j:0})();
+let tab=(()=>{const i=BOOKS.findIndex(b=>dayOf(b)>0);if(i>=0)return i;let nx=-1;BOOKS.forEach((b,x)=>{if(dayRaw(b,now)<1&&(nx<0||b.start<BOOKS[nx].start))nx=x});return nx>=0?nx:BOOKS.length-1})();
 const st=t=>{$("#st").textContent=t};
 const api=d=>fetch(URL_,{method:"POST",body:JSON.stringify(Object.assign({code},d))}).then(r=>r.json());
 function gate(m){$("#fbtn").hidden=true;$("#fb").hidden=true;$("#app").hidden=true;$("#gate").hidden=false;$("#gmsg").textContent=m||""}
@@ -162,8 +166,10 @@ function render(){
   if(document.activeElement&&document.activeElement.tagName==="TEXTAREA"){pending=true;return}
   pending=false;
   const bk=BOOKS[tab],L=bk.items.length,td=dayOf(bk),raw=dayRaw(bk,now);
-  $("#tabs").replaceChildren(...BOOKS.map((x,i)=>h("button",{class:"tb"+(i===tab?" on":""),onclick:()=>{tab=i;render()}},x.tab)));
+  $("#tabs").replaceChildren(...BOOKS.map((x,i)=>h("button",{class:"tb"+(i===tab?" on":""),onclick:()=>{tab=i;render()}},h("i",{style:"background:"+x.col}),x.tab)));
   $(".sub").textContent=bk.tab+" · "+dateOf(bk,1).replace("/","월 ")+"일 시작";
+  const gp=$("#gap");let nxb=null;BOOKS.forEach(x=>{if(dayRaw(x,now)<1&&(!nxb||x.start<nxb.start))nxb=x});
+  if(nxb&&BOOKS.every(x=>dayOf(x)===0)){const df=1-dayRaw(nxb,now);gp.replaceChildren(h("b",{},"오늘은 읽는 날이 아니에요."),h("br"),"다음 읽기는 "+nxb.tab+", ",h("b",{},dateOf(nxb,1).replace("/","월 ")+"일"),"에 시작해요 ("+(df===1?"내일":df+"일 뒤")+")");gp.hidden=false}else gp.hidden=true;
   const n0=cntB(S.c,bk);
   $("#fill").style.width=(n0/L*100)+"%";$("#prog").textContent=name+" · 내 진행 "+n0+" / "+L+"일";
   const list=$("#list");list.replaceChildren();
